@@ -7,40 +7,6 @@ X-Built-On-Cache-Miss:true
 BEGIN:VEVENT
 LAST-MODIFIED:20261110T194831Z
 DTSTAMP:20261110T194831Z
-LOCATION:St. James' Park\, Newcastle
-X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
-DTSTART:20261121T173000Z
-DTEND:20261121T193000Z
-SUMMARY:Newcastle United vs Arsenal (A)
-TRANSP:TRANSPARENT
-SEQUENCE:0
-UID:6a3507b354aa8848aa0a947f
-PRIORITY:5
-X-MICROSOFT-CDO-IMPORTANCE:1
-CLASS:PUBLIC
-DESCRIPTION:Premier League | Matchweek 11 | Watch live on UK - Sky Sports. 
- Join us for analysis and live commentary in The Breakdown Live on the Arsen
- al App and Arsenal.com | Join In #NEWARS\n\nShop Arsenal Direct\nhttps://ec
- al.ai/f/2gRLtr/3NsBs\n\nJoin Membership\nhttps://ecal.ai/f/2gRLtF/3NsBs\n\n
- Download the Arsenal App\nhttps://ecal.ai/f/2gRLtM/3NsBs\n\nLatest Videos\n
- https://ecal.ai/f/2gRLtX/3NsBs\n\nLatest News\nhttps://ecal.ai/f/2gRLv6/3Ns
- Bs\n\nFacebook\nhttps://ecal.ai/f/2gRLvg/3NsBs\n\nX\nhttps://ecal.ai/f/2gRL
- vp/3NsBs\n\nInstagram\nhttps://ecal.ai/f/2gRLvw/3NsBs\n\nTikTok\nhttps://ec
- al.ai/f/2gRLvD/3NsBs\n\nManage my ECAL\nhttps://ecal.ai/f/2gRLw3/3NsBs\n\n
-BEGIN:VALARM
-TRIGGER:-P2DT
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-PT15M
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-LAST-MODIFIED:20261110T194831Z
-DTSTAMP:20261110T194831Z
 LOCATION:Anfield\, Liverpool
 X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
 DTSTART:20261101T163000Z
@@ -1219,6 +1185,42 @@ DESCRIPTION:Premier League | Matchweek 20 | Watch live on UK - Sky Sports.
  Bs\n\nFacebook\nhttps://ecal.ai/f/2gRMnZ/3NsBs\n\nX\nhttps://ecal.ai/f/2gRM
  p7/3NsBs\n\nInstagram\nhttps://ecal.ai/f/2gRMpj/3NsBs\n\nTikTok\nhttps://ec
  al.ai/f/2gRMpp/3NsBs\n\nManage my ECAL\nhttps://ecal.ai/f/2gRMpV/3NsBs\n\n
+X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
+BEGIN:VALARM
+TRIGGER:-P2DT
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+LAST-MODIFIED:00010101T000000Z
+DTSTAMP:00010101T000000Z
+LOCATION:St. James' Park\, Newcastle
+X-ECAL-SCHEDULE:
+DTSTART:20261121T173000Z
+DTEND:20261121T193000Z
+SUMMARY:Newcastle United vs Arsenal (A)
+TRANSP:TRANSPARENT
+SEQUENCE:0
+UID:6a3507b354aa8848aa0a947f
+PRIORITY:5
+X-MICROSOFT-CDO-IMPORTANCE:1
+CLASS:PUBLIC
+DESCRIPTION:Premier League | Matchweek 11 | Watch live on UK - Sky Sports |
+  BBC Radio 5 Live. Join us for analysis and live commentary in The Breakdow
+ n Live on the Arsenal App and Arsenal.com | Join In #NEWARS\n\nShop Arsenal
+  Direct\nhttps://ecal.ai/f/2gRLtr/3NsBs\n\nJoin Membership\nhttps://ecal.ai
+ /f/2gRLtF/3NsBs\n\nDownload the Arsenal App\nhttps://ecal.ai/f/2gRLtM/3NsBs
+ \n\nLatest Videos\nhttps://ecal.ai/f/2gRLtX/3NsBs\n\nLatest News\nhttps://e
+ cal.ai/f/2gRLv6/3NsBs\n\nFacebook\nhttps://ecal.ai/f/2gRLvg/3NsBs\n\nX\nhtt
+ ps://ecal.ai/f/2gRLvp/3NsBs\n\nInstagram\nhttps://ecal.ai/f/2gRLvw/3NsBs\n\
+ nTikTok\nhttps://ecal.ai/f/2gRLvD/3NsBs\n\nManage my ECAL\nhttps://ecal.ai/
+ f/2gRLw3/3NsBs\n\n
 X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
 BEGIN:VALARM
 TRIGGER:-P2DT

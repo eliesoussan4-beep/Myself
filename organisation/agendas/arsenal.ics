@@ -1029,40 +1029,6 @@ END:VEVENT
 BEGIN:VEVENT
 LAST-MODIFIED:20261125T214634Z
 DTSTAMP:20261125T214634Z
-LOCATION:Gtech Community Stadium\, Brentford
-X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
-DTSTART:20261202T201500Z
-DTEND:20261202T221500Z
-SUMMARY:Brentford vs Arsenal (A)
-TRANSP:TRANSPARENT
-SEQUENCE:0
-UID:6a3507b354aa8848ab04c5f9
-PRIORITY:5
-X-MICROSOFT-CDO-IMPORTANCE:1
-CLASS:PUBLIC
-DESCRIPTION:Premier League | Matchweek 13 | Watch live on UK - Sky Sports. 
- Join us for analysis and live commentary in The Breakdown Live on the Arsen
- al App and Arsenal.com | Join In #BREARS\n\nShop Arsenal Direct\nhttps://ec
- al.ai/f/2gRLMv/3NsBs\n\nJoin Membership\nhttps://ecal.ai/f/2gRLMD/3NsBs\n\n
- Download the Arsenal App\nhttps://ecal.ai/f/2gRLMS/3NsBs\n\nLatest Videos\n
- https://ecal.ai/f/2gRLN3/3NsBs\n\nLatest News\nhttps://ecal.ai/f/2gRLNd/3Ns
- Bs\n\nFacebook\nhttps://ecal.ai/f/2gRLNs/3NsBs\n\nX\nhttps://ecal.ai/f/2gRL
- ND/3NsBs\n\nInstagram\nhttps://ecal.ai/f/2gRLNN/3NsBs\n\nTikTok\nhttps://ec
- al.ai/f/2gRLNY/3NsBs\n\nManage my ECAL\nhttps://ecal.ai/f/2gRLPx/3NsBs\n\n
-BEGIN:VALARM
-TRIGGER:-P2DT
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-PT15M
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-LAST-MODIFIED:20261125T214634Z
-DTSTAMP:20261125T214634Z
 LOCATION:MKM Stadium\, Hull
 X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
 DTSTART:20270116T150000Z
@@ -1083,6 +1049,42 @@ DESCRIPTION:Premier League | Matchweek 21 | Join us for analysis and live c
  /f/2gRMqH/3NsBs\n\nX\nhttps://ecal.ai/f/2gRMqM/3NsBs\n\nInstagram\nhttps://
  ecal.ai/f/2gRMqT/3NsBs\n\nTikTok\nhttps://ecal.ai/f/2gRMr1/3NsBs\n\nManage 
  my ECAL\nhttps://ecal.ai/f/2gRMrr/3NsBs\n\n
+BEGIN:VALARM
+TRIGGER:-P2DT
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+LAST-MODIFIED:00010101T000000Z
+DTSTAMP:00010101T000000Z
+LOCATION:Gtech Community Stadium\, Brentford
+X-ECAL-SCHEDULE:
+DTSTART:20261202T201500Z
+DTEND:20261202T221500Z
+SUMMARY:Brentford vs Arsenal (A)
+TRANSP:TRANSPARENT
+SEQUENCE:0
+UID:6a3507b354aa8848ab04c5f9
+PRIORITY:5
+X-MICROSOFT-CDO-IMPORTANCE:1
+CLASS:PUBLIC
+DESCRIPTION:Premier League | Matchweek 13 | Watch live on TalkSport\, UK - 
+ Sky Sports. Join us for analysis and live commentary in The Breakdown Live 
+ on the Arsenal App and Arsenal.com | Join In #BREARS\n\nShop Arsenal Direct
+ \nhttps://ecal.ai/f/2gRLMv/3NsBs\n\nJoin Membership\nhttps://ecal.ai/f/2gRL
+ MD/3NsBs\n\nDownload the Arsenal App\nhttps://ecal.ai/f/2gRLMS/3NsBs\n\nLat
+ est Videos\nhttps://ecal.ai/f/2gRLN3/3NsBs\n\nLatest News\nhttps://ecal.ai/
+ f/2gRLNd/3NsBs\n\nFacebook\nhttps://ecal.ai/f/2gRLNs/3NsBs\n\nX\nhttps://ec
+ al.ai/f/2gRLND/3NsBs\n\nInstagram\nhttps://ecal.ai/f/2gRLNN/3NsBs\n\nTikTok
+ \nhttps://ecal.ai/f/2gRLNY/3NsBs\n\nManage my ECAL\nhttps://ecal.ai/f/2gRLP
+ x/3NsBs\n\n
+X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
 BEGIN:VALARM
 TRIGGER:-P2DT
 ACTION:DISPLAY

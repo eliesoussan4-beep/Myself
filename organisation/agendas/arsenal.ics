@@ -75,40 +75,6 @@ END:VEVENT
 BEGIN:VEVENT
 LAST-MODIFIED:20261125T214634Z
 DTSTAMP:20261125T214634Z
-LOCATION:Tottenham Hotspur Stadium\, London
-X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
-DTSTART:20261206T163000Z
-DTEND:20261206T183000Z
-SUMMARY:Tottenham Hotspur vs Arsenal (A)
-TRANSP:TRANSPARENT
-SEQUENCE:0
-UID:6a3507b354aa884ccf093b09
-PRIORITY:5
-X-MICROSOFT-CDO-IMPORTANCE:1
-CLASS:PUBLIC
-DESCRIPTION:Premier League | Matchweek 14 | Watch live on UK - Sky Sports. 
- Join us for analysis and live commentary in The Breakdown Live on the Arsen
- al App and Arsenal.com | Join In #TOTARS\n\nShop Arsenal Direct\nhttps://ec
- al.ai/f/2gRLSB/3NsBs\n\nJoin Membership\nhttps://ecal.ai/f/2gRLSH/3NsBs\n\n
- Download the Arsenal App\nhttps://ecal.ai/f/2gRLSQ/3NsBs\n\nLatest Videos\n
- https://ecal.ai/f/2gRLSW/3NsBs\n\nLatest News\nhttps://ecal.ai/f/2gRLT6/3Ns
- Bs\n\nFacebook\nhttps://ecal.ai/f/2gRLTg/3NsBs\n\nX\nhttps://ecal.ai/f/2gRL
- Tn/3NsBs\n\nInstagram\nhttps://ecal.ai/f/2gRLTw/3NsBs\n\nTikTok\nhttps://ec
- al.ai/f/2gRLTD/3NsBs\n\nManage my ECAL\nhttps://ecal.ai/f/2gRLVb/3NsBs\n\n
-BEGIN:VALARM
-TRIGGER:-P2DT
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-PT15M
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-LAST-MODIFIED:20261125T214634Z
-DTSTAMP:20261125T214634Z
 LOCATION:Emirates Stadium\, London
 X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
 DTSTART:20261213T140000Z
@@ -1085,6 +1051,42 @@ DESCRIPTION:Premier League | Matchweek 22 | Watch live on UK - Sky Sports.
  Bs\n\nFacebook\nhttps://ecal.ai/f/2gRMsH/3NsBs\n\nX\nhttps://ecal.ai/f/2gRM
  sR/3NsBs\n\nInstagram\nhttps://ecal.ai/f/2gRMsX/3NsBs\n\nTikTok\nhttps://ec
  al.ai/f/2gRMt5/3NsBs\n\nManage my ECAL\nhttps://ecal.ai/f/2gRMtr/3NsBs\n\n
+X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
+BEGIN:VALARM
+TRIGGER:-P2DT
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+LAST-MODIFIED:00010101T000000Z
+DTSTAMP:00010101T000000Z
+LOCATION:Tottenham Hotspur Stadium\, London
+X-ECAL-SCHEDULE:
+DTSTART:20261206T163000Z
+DTEND:20261206T183000Z
+SUMMARY:Tottenham Hotspur vs Arsenal (A)
+TRANSP:TRANSPARENT
+SEQUENCE:0
+UID:6a3507b354aa884ccf093b09
+PRIORITY:5
+X-MICROSOFT-CDO-IMPORTANCE:1
+CLASS:PUBLIC
+DESCRIPTION:Premier League | Matchweek 14 | Watch live on UK - Sky Sports |
+  BBC Radio 5 Live. Join us for analysis and live commentary in The Breakdow
+ n Live on the Arsenal App and Arsenal.com | Join In #TOTARS\n\nShop Arsenal
+  Direct\nhttps://ecal.ai/f/2gRLSB/3NsBs\n\nJoin Membership\nhttps://ecal.ai
+ /f/2gRLSH/3NsBs\n\nDownload the Arsenal App\nhttps://ecal.ai/f/2gRLSQ/3NsBs
+ \n\nLatest Videos\nhttps://ecal.ai/f/2gRLSW/3NsBs\n\nLatest News\nhttps://e
+ cal.ai/f/2gRLT6/3NsBs\n\nFacebook\nhttps://ecal.ai/f/2gRLTg/3NsBs\n\nX\nhtt
+ ps://ecal.ai/f/2gRLTn/3NsBs\n\nInstagram\nhttps://ecal.ai/f/2gRLTw/3NsBs\n\
+ nTikTok\nhttps://ecal.ai/f/2gRLTD/3NsBs\n\nManage my ECAL\nhttps://ecal.ai/
+ f/2gRLVb/3NsBs\n\n
 X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
 BEGIN:VALARM
 TRIGGER:-P2DT

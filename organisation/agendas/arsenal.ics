@@ -721,40 +721,6 @@ END:VEVENT
 BEGIN:VEVENT
 LAST-MODIFIED:20261125T214634Z
 DTSTAMP:20261125T214634Z
-LOCATION:Etihad Stadium\, Manchester
-X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
-DTSTART:20270131T163000Z
-DTEND:20270131T183000Z
-SUMMARY:Manchester City vs Arsenal (A)
-TRANSP:TRANSPARENT
-SEQUENCE:0
-UID:6a3507b354aa884cc83aa4b9
-PRIORITY:5
-X-MICROSOFT-CDO-IMPORTANCE:1
-CLASS:PUBLIC
-DESCRIPTION:Premier League | Matchweek 23 | Join us for analysis and live c
- ommentary in The Breakdown Live on the Arsenal App and Arsenal.com | Join I
- n #MCIARS\n\nShop Arsenal Direct\nhttps://ecal.ai/f/2gRMtG/3NsBs\n\nJoin Me
- mbership\nhttps://ecal.ai/f/2gRMtL/3NsBs\n\nDownload the Arsenal App\nhttps
- ://ecal.ai/f/2gRMtT/3NsBs\n\nLatest Videos\nhttps://ecal.ai/f/2gRMv3/3NsBs\
- n\nLatest News\nhttps://ecal.ai/f/2gRMv8/3NsBs\n\nFacebook\nhttps://ecal.ai
- /f/2gRMvj/3NsBs\n\nX\nhttps://ecal.ai/f/2gRMvr/3NsBs\n\nInstagram\nhttps://
- ecal.ai/f/2gRMvy/3NsBs\n\nTikTok\nhttps://ecal.ai/f/2gRMvL/3NsBs\n\nManage 
- my ECAL\nhttps://ecal.ai/f/2gRMwl/3NsBs\n\n
-BEGIN:VALARM
-TRIGGER:-P2DT
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-PT15M
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-LAST-MODIFIED:20261125T214634Z
-DTSTAMP:20261125T214634Z
 LOCATION:St. James' Park\, Newcastle
 X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
 DTSTART:20261121T173000Z
@@ -1087,6 +1053,41 @@ DESCRIPTION:Premier League | Matchweek 14 | Watch live on UK - Sky Sports |
  ps://ecal.ai/f/2gRLTn/3NsBs\n\nInstagram\nhttps://ecal.ai/f/2gRLTw/3NsBs\n\
  nTikTok\nhttps://ecal.ai/f/2gRLTD/3NsBs\n\nManage my ECAL\nhttps://ecal.ai/
  f/2gRLVb/3NsBs\n\n
+X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
+BEGIN:VALARM
+TRIGGER:-P2DT
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+LAST-MODIFIED:00010101T000000Z
+DTSTAMP:00010101T000000Z
+LOCATION:Etihad Stadium\, Manchester
+X-ECAL-SCHEDULE:
+DTSTART:20270131T163000Z
+DTEND:20270131T183000Z
+SUMMARY:Manchester City vs Arsenal (A)
+TRANSP:TRANSPARENT
+SEQUENCE:0
+UID:6a3507b354aa884cc83aa4b9
+PRIORITY:5
+X-MICROSOFT-CDO-IMPORTANCE:1
+CLASS:PUBLIC
+DESCRIPTION:Premier League | Matchweek 23 | Watch live on UK - Sky Sports. 
+ Join us for analysis and live commentary in The Breakdown Live on the Arsen
+ al App and Arsenal.com | Join In #MCIARS\n\nShop Arsenal Direct\nhttps://ec
+ al.ai/f/2gRMtG/3NsBs\n\nJoin Membership\nhttps://ecal.ai/f/2gRMtL/3NsBs\n\n
+ Download the Arsenal App\nhttps://ecal.ai/f/2gRMtT/3NsBs\n\nLatest Videos\n
+ https://ecal.ai/f/2gRMv3/3NsBs\n\nLatest News\nhttps://ecal.ai/f/2gRMv8/3Ns
+ Bs\n\nFacebook\nhttps://ecal.ai/f/2gRMvj/3NsBs\n\nX\nhttps://ecal.ai/f/2gRM
+ vr/3NsBs\n\nInstagram\nhttps://ecal.ai/f/2gRMvy/3NsBs\n\nTikTok\nhttps://ec
+ al.ai/f/2gRMvL/3NsBs\n\nManage my ECAL\nhttps://ecal.ai/f/2gRMwl/3NsBs\n\n
 X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
 BEGIN:VALARM
 TRIGGER:-P2DT

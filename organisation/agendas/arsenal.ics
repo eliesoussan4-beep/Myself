@@ -77,40 +77,6 @@ LAST-MODIFIED:20261125T214634Z
 DTSTAMP:20261125T214634Z
 LOCATION:Emirates Stadium\, London
 X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
-DTSTART:20261213T140000Z
-DTEND:20261213T160000Z
-SUMMARY:Arsenal vs Bournemouth (H)
-TRANSP:TRANSPARENT
-SEQUENCE:0
-UID:6a3507b354aa884cc83aa4b1
-PRIORITY:5
-X-MICROSOFT-CDO-IMPORTANCE:1
-CLASS:PUBLIC
-DESCRIPTION:Premier League | Matchweek 15 | Watch live on UK - Sky Sports. 
- Join us for analysis and live commentary in The Breakdown Live on the Arsen
- al App and Arsenal.com | Join In #ARSBOU\n\nShop Arsenal Direct\nhttps://ec
- al.ai/f/2gRM8r/3NsBs\n\nJoin Membership\nhttps://ecal.ai/f/2gRM8D/3NsBs\n\n
- Download the Arsenal App\nhttps://ecal.ai/f/2gRM8L/3NsBs\n\nLatest Videos\n
- https://ecal.ai/f/2gRM8T/3NsBs\n\nLatest News\nhttps://ecal.ai/f/2gRM94/3Ns
- Bs\n\nFacebook\nhttps://ecal.ai/f/2gRM9g/3NsBs\n\nX\nhttps://ecal.ai/f/2gRM
- 9s/3NsBs\n\nInstagram\nhttps://ecal.ai/f/2gRM9B/3NsBs\n\nTikTok\nhttps://ec
- al.ai/f/2gRM9M/3NsBs\n\nManage my ECAL\nhttps://ecal.ai/f/2gRMbc/3NsBs\n\n
-BEGIN:VALARM
-TRIGGER:-P2DT
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-PT15M
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-LAST-MODIFIED:20261125T214634Z
-DTSTAMP:20261125T214634Z
-LOCATION:Emirates Stadium\, London
-X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
 DTSTART:20270206T150000Z
 DTEND:20270206T170000Z
 SUMMARY:Arsenal vs Liverpool (H)
@@ -1088,6 +1054,42 @@ DESCRIPTION:Premier League | Matchweek 23 | Watch live on UK - Sky Sports.
  Bs\n\nFacebook\nhttps://ecal.ai/f/2gRMvj/3NsBs\n\nX\nhttps://ecal.ai/f/2gRM
  vr/3NsBs\n\nInstagram\nhttps://ecal.ai/f/2gRMvy/3NsBs\n\nTikTok\nhttps://ec
  al.ai/f/2gRMvL/3NsBs\n\nManage my ECAL\nhttps://ecal.ai/f/2gRMwl/3NsBs\n\n
+X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
+BEGIN:VALARM
+TRIGGER:-P2DT
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+LAST-MODIFIED:00010101T000000Z
+DTSTAMP:00010101T000000Z
+LOCATION:Emirates Stadium\, London
+X-ECAL-SCHEDULE:
+DTSTART:20261213T140000Z
+DTEND:20261213T160000Z
+SUMMARY:Arsenal vs Bournemouth (H)
+TRANSP:TRANSPARENT
+SEQUENCE:0
+UID:6a3507b354aa884cc83aa4b1
+PRIORITY:5
+X-MICROSOFT-CDO-IMPORTANCE:1
+CLASS:PUBLIC
+DESCRIPTION:Premier League | Matchweek 15 | Watch live on UK - Sky Sports |
+  BBC Radio 5 Live. Join us for analysis and live commentary in The Breakdow
+ n Live on the Arsenal App and Arsenal.com | Join In #ARSBOU\n\nShop Arsenal
+  Direct\nhttps://ecal.ai/f/2gRM8r/3NsBs\n\nJoin Membership\nhttps://ecal.ai
+ /f/2gRM8D/3NsBs\n\nDownload the Arsenal App\nhttps://ecal.ai/f/2gRM8L/3NsBs
+ \n\nLatest Videos\nhttps://ecal.ai/f/2gRM8T/3NsBs\n\nLatest News\nhttps://e
+ cal.ai/f/2gRM94/3NsBs\n\nFacebook\nhttps://ecal.ai/f/2gRM9g/3NsBs\n\nX\nhtt
+ ps://ecal.ai/f/2gRM9s/3NsBs\n\nInstagram\nhttps://ecal.ai/f/2gRM9B/3NsBs\n\
+ nTikTok\nhttps://ecal.ai/f/2gRM9M/3NsBs\n\nManage my ECAL\nhttps://ecal.ai/
+ f/2gRMbc/3NsBs\n\n
 X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
 BEGIN:VALARM
 TRIGGER:-P2DT

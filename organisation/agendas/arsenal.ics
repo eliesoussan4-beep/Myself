@@ -1102,4 +1102,39 @@ ACTION:DISPLAY
 DESCRIPTION:Reminder
 END:VALARM
 END:VEVENT
+BEGIN:VEVENT
+LAST-MODIFIED:00010101T000000Z
+DTSTAMP:00010101T000000Z
+LOCATION:Mbanq Valley Parade\, Bradford
+X-ECAL-SCHEDULE:
+DTSTART:20270108T194500Z
+DTEND:20270108T214500Z
+SUMMARY:Bradford City vs Arsenal (A)
+TRANSP:TRANSPARENT
+SEQUENCE:0
+UID:6b20c1fc54aa88d88046ddad
+PRIORITY:5
+X-MICROSOFT-CDO-IMPORTANCE:1
+CLASS:PUBLIC
+DESCRIPTION:English FA Cup | Matchweek 3 | TV: Check local guides. Join us 
+ for analysis and live commentary in The Breakdown Live on the Arsenal App a
+ nd Arsenal.com | Join In #ARS\n\nShop Arsenal Direct\nhttps://ecal.ai/f/2yX
+ HPv/3NsBs\n\nJoin Membership\nhttps://ecal.ai/f/2yXHPy/3NsBs\n\nDownload th
+ e Arsenal App\nhttps://ecal.ai/f/2yXHPB/3NsBs\n\nLatest Videos\nhttps://eca
+ l.ai/f/2yXHPD/3NsBs\n\nLatest News\nhttps://ecal.ai/f/2yXHPG/3NsBs\n\nFaceb
+ ook\nhttps://ecal.ai/f/2yXHPK/3NsBs\n\nX\nhttps://ecal.ai/f/2yXHPM/3NsBs\n\
+ nInstagram\nhttps://ecal.ai/f/2yXHPP/3NsBs\n\nTikTok\nhttps://ecal.ai/f/2yX
+ HPQ/3NsBs\n\nManage my ECAL\nhttps://ecal.ai/f/2yXHPT/3NsBs\n\n
+X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
+BEGIN:VALARM
+TRIGGER:-P2DT
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+END:VEVENT
 END:VCALENDAR

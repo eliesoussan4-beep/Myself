@@ -1529,6 +1529,14 @@
   .volet .volet-poignee::before{content:"";position:absolute;left:50%;top:9px;width:40px;height:5px;border-radius:3px;background:var(--border);transform:translateX(-50%)}
   .volet .volet-tete{display:flex;align-items:center;justify-content:space-between;margin-top:2px}
   #view-tests.volet .backlink,#view-plateaux.volet .backlink{display:none}
+  .np-fond{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+  .np-pop{width:min(100%,400px);background:var(--surface,var(--bg));border:1px solid var(--border);border-radius:20px;padding:18px 16px 14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  .np-pop h3{margin:0;font-family:var(--display);font-size:19px}
+  .np-pop .np-in{width:100%;box-sizing:border-box;min-height:46px;margin:0}
+  .np-note{margin:0;font-size:12.5px;color:var(--text-dim)}
+  .np-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .np-b button{min-height:44px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:700 14px var(--body)}
+  .np-b .np-ok{background:var(--accent);border-color:var(--accent);color:var(--bg)}
   .volet .volet-x-flot{position:sticky;top:6px;margin:-30px 0 0 auto;z-index:3;float:right}
   .volet .volet-x{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:0;background:var(--surface-2);color:var(--text-dim);font-size:16px;cursor:pointer}
   html.volet-ouvert,html.volet-ouvert body{overflow:hidden}
@@ -6807,16 +6815,45 @@ function dessinerChoixNoter(qtxt){
     <button type="button" class="nc-nouveau" data-nc-new>＋ ${f && !exact ? `Nouveau plateau « ${escapeHtml(qtxt.trim())} »` : 'Nouveau plateau'}</button>
     <div class="nc-l">${liste.map(n => `<button type="button" class="nc-b" data-nc-n="${escapeHtml(n)}"><span>${escapeHtml(n)}</span><small>›</small></button>`).join('') || '<p class="tb-vide">Aucun plateau trouvé.</p>'}</div>`;
   const i = document.getElementById('nc-q');
-  i.addEventListener('input', () => { const pos = i.selectionStart; dessinerChoixNoter(i.value); const j = document.getElementById('nc-q'); j.focus(); try{ j.setSelectionRange(pos, pos); }catch(e){} });
+  i.addEventListener('input', () => majChoixNoter(i.value));
+}
+// Pendant la frappe : on ne met à jour que la liste et le bouton (le champ garde le clavier)
+function majChoixNoter(qtxt){
+  const box = document.getElementById('noter-choix'); if(!box) return;
+  const ville = currentPlateauxCity || 'Paris', norm = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const noms = [...new Set([...loadPlateaux().sort((a, b) => ((a.city || 'Paris') === ville ? 0 : 1) - ((b.city || 'Paris') === ville ? 0 : 1) || (a.name || '').localeCompare(b.name || '', 'fr')).map(p => p.name), ...loadScenes().map(s => s.nom)].filter(Boolean))];
+  const f = norm(qtxt), liste = noms.filter(n => !f || norm(n).includes(f)).slice(0, 40), exact = f && noms.some(n => norm(n) === f);
+  const b = box.querySelector('[data-nc-new]'); if(b) b.textContent = '＋ ' + (f && !exact ? `Nouveau plateau « ${qtxt.trim()} »` : 'Nouveau plateau');
+  const ls = box.querySelectorAll('.nc-l'), l = ls[ls.length - 1];
+  if(l) l.innerHTML = liste.map(n => `<button type="button" class="nc-b" data-nc-n="${escapeHtml(n)}"><span>${escapeHtml(n)}</span><small>›</small></button>`).join('') || '<p class="tb-vide">Aucun plateau trouvé.</p>';
+  // (les « pas encore notés » se cachent dès qu'on cherche)
+  const t0 = box.querySelector('.nc-t'); if(ls.length > 1){ ls[0].style.display = f ? 'none' : ''; if(t0) t0.style.display = f ? 'none' : ''; }
+}
+// « Nouveau plateau » : une petite fenêtre avec juste le nom ; le plateau rejoint « À compléter », et on le note tout de suite
+function fenetreNouveauPlateau(nomDepart){
+  const d = document.createElement('div'); d.className = 'np-fond';
+  d.innerHTML = `<div class="np-pop" role="dialog" aria-label="Nouveau plateau"><h3>Nouveau plateau</h3>
+    <input type="text" class="nc-q np-in" placeholder="Nom du plateau" autocomplete="off" enterkeyhint="done" value="${escapeHtml(nomDepart || '')}">
+    <p class="np-note">Il ira dans « À compléter » : tu ajouteras les jours, l'horaire et l'adresse plus tard.</p>
+    <div class="np-b"><button type="button" class="np-x">Annuler</button><button type="button" class="np-ok">Créer et noter</button></div></div>`;
+  document.body.appendChild(d);
+  const fin = () => d.remove();
+  const ok = () => {
+    let nom = d.querySelector('.np-in').value.trim(); if(!nom){ d.querySelector('.np-in').placeholder = 'Écris le nom du plateau'; return; }
+    nom = nom.charAt(0).toUpperCase() + nom.slice(1);
+    const list = loadPlateaux();
+    if(!list.some(x => (x.name || '').toLowerCase() === nom.toLowerCase())){ list.push({id:Date.now(), name:nom, city:currentPlateauxCity || 'Paris', days:[], interval:1, anchorDate:null, time:'', type:null, address:'', instagram:''}); savePlateaux(list); }
+    fin(); choisirPlateauNoter(nom, isoAuj()); try{ renderHomeRating(); }catch(e){}
+  };
+  d.addEventListener('click', e => { if(e.target === d || e.target.closest('.np-x')) fin(); else if(e.target.closest('.np-ok')) ok(); });
+  d.querySelector('.np-in').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); ok(); } });
 }
 document.addEventListener('click', e => {
   const box = document.getElementById('noter-choix'); if(!box || !box.contains(e.target)) return;
   const a = e.target.closest('[data-nc-a]'); if(a){ const it = noterAgenda[+a.dataset.ncA]; if(it) choisirPlateauNoter(it.titre, it.date); return; }
   const n = e.target.closest('[data-nc-n]'); if(n){ choisirPlateauNoter(n.dataset.ncN, isoAuj()); return; }
   if(e.target.closest('[data-nc-new]')){
-    const v = (document.getElementById('nc-q').value || '').trim();
-    if(!v){ const i = document.getElementById('nc-q'); i.placeholder = 'Écris le nom du nouveau plateau'; i.focus(); return; }
-    choisirPlateauNoter(v.charAt(0).toUpperCase() + v.slice(1), isoAuj());
+    fenetreNouveauPlateau((document.getElementById('nc-q').value || '').trim());
   }
 });
 function choisirPlateauNoter(nom, date){

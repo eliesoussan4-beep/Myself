@@ -120,6 +120,17 @@ main{gap:12px;padding-top:8px}   /* serré : tout l’accueil tient sur un écra
 .bientot.defile .bt{scroll-snap-align:start;flex:none;min-height:36px;justify-content:center}
 [data-bloc="jour"] .gr2.compact{align-items:start}
 .mt-wrap{display:flex;flex-direction:column;gap:4px;min-width:0}
+/* Bientôt | petit calendrier du mois */
+.slide.bt-sl{padding:0;background:none}
+.bt-sl > .bientot{height:100%;width:100%}
+.bt-sl > .bientot:not(.defile){background:var(--sunk);border-radius:16px;padding:8px 10px;box-sizing:border-box}
+.slide.cal-mini{background:var(--sunk);padding:6px 8px;gap:2px;justify-content:flex-start}
+.cm-h{font-family:var(--display);font-weight:800;font-size:12.5px;text-align:center;line-height:1.2}
+.cm-g{display:grid;grid-template-columns:repeat(7,1fr);gap:1px 0;text-align:center;flex:1;align-content:space-evenly}
+.cm-g em{font-style:normal;font-size:9px;font-weight:800;color:var(--muted)}
+.cm-g b{font-size:10.5px;font-weight:600;line-height:14px;border-radius:7px;margin:0 auto;min-width:16px}
+.cm-g b.we{color:var(--muted)}
+.cm-g b.auj{background:var(--denim);color:var(--on-denim);font-weight:800}
 .mt-slides{height:var(--carte-h)}
 .slide.meteo{background:var(--sunk);padding:8px 6px;gap:2px;align-items:center;justify-content:center;text-align:center}
 .mt-v{font-family:var(--display);font-size:17px;font-weight:800;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1674,7 +1685,12 @@ async function rafraichirLigneJour(){
   const bt = bientot.length
     ? `<div class="bientot defile">${bientot.map(x => { const sk = x.evt ? ciel(x) : null; return `<div class="bt${sk ? ' ' + sk.cls : ''}${x.id ? '' : ' ferie'}"${x.color ? ` style="--sc:var(--c-${esc(x.color)})"` : ''}${x.id ? ` data-aller="organisation" data-action="tache" data-id="${esc(x.id)}" data-d="${esc(x.d)}"` : ''}>${sk ? sk.deco : ''}<span class="bt-t">${x.emoji ? esc(x.emoji) + ' ' : ''}${esc(x.titre)}</span><span class="bt-q">${esc(x.quand)}</span></div>`; }).join('')}</div>`
     : `<div class="bientot"><p class="vide">Rien de prévu ces prochaines semaines.</p></div>`;
-  el.innerHTML = `<div class="bloc jour"${styleCouleur({couleur:['#636C7D', '#98A1B1']})}><div class="gr2 compact">${wx}${bt}</div></div>`;
+  // À droite : Bientôt, puis (en glissant) un petit calendrier du mois, juste pour voir quel jour on sera le combien
+  const auj = new Date(), an = auj.getFullYear(), mo = auj.getMonth(), nbj = new Date(an, mo + 1, 0).getDate(), dec = (new Date(an, mo, 1).getDay() + 6) % 7;
+  const cases = [...Array(dec).fill('<i></i>'), ...Array.from({length:nbj}, (_, k) => { const dw = (dec + k) % 7; return `<b class="${k + 1 === auj.getDate() ? 'auj' : ''}${dw > 4 ? ' we' : ''}">${k + 1}</b>`; })].join('');
+  const cal = `<div class="slide cal-mini"><div class="cm-h">${esc(cap(auj.toLocaleDateString('fr-FR', {month:'long', year:'numeric'})))}</div><div class="cm-g">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<em>${x}</em>`).join('')}${cases}</div></div>`;
+  const droite = `<div class="mt-wrap"><div class="slides mini mt-slides bt-slides"><div class="slide bt-sl">${bt}</div>${cal}</div><div class="points" aria-hidden="true"><span class="on"></span><span></span></div></div>`;
+  el.innerHTML = `<div class="bloc jour"${styleCouleur({couleur:['#636C7D', '#98A1B1']})}><div class="gr2 compact">${wx}${droite}</div></div>`;
   brancherSlides(el);
 }
 // Carte des listes de l'Organisation : une carte par liste, à faire glisser ; cocher directement

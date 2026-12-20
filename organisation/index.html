@@ -263,6 +263,10 @@ dialog.ob-pop::backdrop{background:rgba(10,14,22,.5)}
 .ob-dates span.passe{opacity:.5;text-decoration:line-through}
 .ob-dates em{font-style:normal;font-size:13px;color:var(--muted)}
 .ob-remettre{position:absolute;right:12px;bottom:10px;display:flex;align-items:center;gap:4px;border:0;border-radius:99px;background:var(--c,var(--denim));color:var(--surface);font-size:12.5px;font-weight:700;padding:6px 11px;font-family:inherit}
+.ob-ev-b{display:flex;gap:6px;align-items:center;margin-top:auto}
+.ob-ev-b .ob-remettre{margin:0;flex:1}
+.ob-mprec{flex:none;border:0;border-radius:99px;padding:6px 9px;font:700 12px var(--body);background:color-mix(in srgb,var(--surface) 70%,transparent);color:var(--ink);white-space:nowrap}
+.ob-mprec.on{flex:1}
 .ob-ev2.anim > :not(.ob-titre){animation:obmonte .3s cubic-bezier(.2,.8,.2,1) both}
 .ob-ev2.anim .ob-dates span{animation:obpuce .32s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 40ms + 60ms)}
 .ob-ev2.anim .ob-remettre{animation-delay:.12s}
@@ -848,6 +852,15 @@ const diffDays = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
 const dim = (y, m) => new Date(y, m + 1, 0).getDate();
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const shortDate = s => JC[dow(s)] + ' ' + parse(s).getDate();
+// « Retirer d'hier », « Passer pour avant-hier »… : le bon jour dans les boutons (un événement passé garde son jour)
+function libJour(d) {
+  const t = today();
+  if (d === t) return { de: "d'aujourd'hui", pour: "aujourd'hui" };
+  if (d === addDays(t, 1)) return { de: 'de demain', pour: 'demain' };
+  if (d === addDays(t, -1)) return { de: "d'hier", pour: 'hier' };
+  if (d === addDays(t, -2)) return { de: "d'avant-hier", pour: 'avant-hier' };
+  return { de: 'du ' + shortDate(d), pour: 'le ' + shortDate(d) };
+}
 function relLabel(s) {
   const t = today();
   if (s === t) return "Aujourd'hui";
@@ -1708,15 +1721,17 @@ function dashboardHTML() {
   // (les plateaux ont leur place dans Backstage) ; ceux de la catégorie « Taff » d'abord
   const estTaff = x => { const th = themeOf(x), p = th && parentOf(th); return /taff/i.test((th && th.name) || '') || /taff/i.test((p && p.name) || ''); };
   const tpls = S.tasks.filter(x => x.info && x.free && !isSceneTheme(themeOf(x))).sort((a, b) => (estTaff(b) - estTaff(a)) || a.title.localeCompare(b.title, 'fr'));
-  const datesDe = tpl => S.tasks.filter(x => x.srcId === tpl.id && x.date && x.date.slice(0, 7) === mois).map(x => ({ d: x.date, t: x })).sort((a, b) => a.d < b.d ? -1 : 1);
+  const moisP = (() => { const x = parse(t0); x.setDate(1); x.setMonth(x.getMonth() - 1); return iso(x).slice(0, 7); })();
+  const datesDe = (tpl, mm = mois) => S.tasks.filter(x => x.srcId === tpl.id && x.date && x.date.slice(0, 7) === mm).map(x => ({ d: x.date, t: x })).sort((a, b) => a.d < b.d ? -1 : 1);
   const eDiapos = tpls.map(tpl => {
-    const th = themeOf(tpl), col = th ? th.color || 'slate' : 'slate', ds = datesDe(tpl), n = ds.length, verso = U.evVerso && U.evVerso.has(tpl.id);
+    const th = themeOf(tpl), col = th ? th.color || 'slate' : 'slate', n = datesDe(tpl).length, verso = U.evVerso && U.evVerso.has(tpl.id);
+    const prec = verso && U.evPrec && U.evPrec.has(tpl.id), ds = datesDe(tpl, prec ? moisP : mois), nP = datesDe(tpl, moisP).length;   // le mois dernier, sur demande
     const proch = ds.find(x => x.d >= t0);
     const anim = U.evAnim === tpl.id ? ' anim' : '';   // l'animation ne joue qu'au moment où on touche la carte
     return `<div class="ob-t ob-ev2 c-${col}${verso ? ' verso' : ''}${anim}" data-a="ev-flip" data-id="${tpl.id}" role="button" aria-label="${h(tpl.title)} : ${n} fois ce mois. Toucher pour ${verso ? 'revenir' : 'voir les dates'}">
       <div class="ob-titre"><b>${th ? h(th.emoji) + ' ' : ''}${h(tpl.title)}</b>${tpl.time ? `<span>${h(evWhen(tpl))}</span>` : ''}</div>
-      ${verso ? `<div class="ob-dates">${ds.map((x, i) => `<span class="${x.d < t0 ? 'passe' : ''}" style="--i:${i}">${h(cap(JC[dow(x.d)]))} ${parse(x.d).getDate()}${x.t.time ? ' · ' + h(evWhen(x.t)) : ''}</span>`).join('') || '<em>Pas prévu ce mois-ci.</em>'}</div>
-        <button type="button" class="ob-remettre" data-a="plan-other" data-id="${tpl.id}">${ic(P.plus, 14, 2.4)}Remettre</button>`
+      ${verso ? `<div class="ob-dates">${ds.map((x, i) => `<span class="${x.d < t0 ? 'passe' : ''}" style="--i:${i}">${h(cap(JC[dow(x.d)]))} ${parse(x.d).getDate()}${x.t.time ? ' · ' + h(evWhen(x.t)) : ''}</span>`).join('') || `<em>${prec ? `Rien en ${h(MOIS[parse(moisP + '-01').getMonth()])}.` : 'Pas prévu ce mois-ci.'}</em>`}</div>
+        <div class="ob-ev-b"><button type="button" class="ob-mprec${prec ? ' on' : ''}" data-a="ev-prec" data-id="${tpl.id}">${prec ? `${h(cap(MOIS[parse(t0).getMonth()]))} ›` : `‹ ${h(cap(MOIS[parse(moisP + '-01').getMonth()]))} : ${nP}`}</button>${prec ? '' : `<button type="button" class="ob-remettre" data-a="plan-other" data-id="${tpl.id}">${ic(P.plus, 14, 2.4)}Remettre</button>`}</div>`
       : `<div class="ob-n"><b>${n}</b><span>fois en ${h(MOIS[parse(t0).getMonth()])}</span></div>
         <span class="ob-sous">${proch ? 'Prochain : ' + h(dayMonth(proch.d)) : n ? 'Tout est passé ce mois-ci' : 'Pas prévu ce mois-ci'}</span>`}
     </div>`;
@@ -1999,6 +2014,36 @@ function calendarHTML(cm, sel, t0) {
     <span class="title">${cap(MOIS[m])} ${y}</span>
     <button type="button" class="btn-ico sm" data-f="cal-move" data-s="1" aria-label="Mois suivant">${ic(P.right, 16)}</button></div>
     <div class="cal">${cells}</div>`;
+}
+// Choisir plusieurs jours d'un coup (toucher un jour le coche / décoche), puis « Ajouter »
+function openMultiDatePicker(title, onPick, sub) {
+  const t0 = today();
+  let cm = t0.slice(0, 8) + '01', sel = [], range = false, rangeStart = null;
+  const s = openSheet({ isStatic: true, label: title, bar: '<button type="button" class="btn" data-f="cancel">Annuler</button><button type="button" class="btn primary" data-f="ok" disabled>Ajouter</button>' });
+  const draw = () => {
+    s.body.innerHTML = `<h2 class="sheet-title">${h(title)}</h2>${sub ? `<p class="panel-note">${h(sub)}</p>` : ''}
+      <div class="chips even"><button type="button" class="chip${range ? '' : ' on'}" data-f="mode" data-v="0">Jour par jour</button><button type="button" class="chip${range ? ' on' : ''}" data-f="mode" data-v="1">Du… au…</button></div>
+      ${range ? `<p class="panel-note">${rangeStart ? 'Touche maintenant le dernier jour.' : 'Touche le premier jour, puis le dernier : tous les jours entre les deux sont pris.'}</p>` : ''}
+      <div class="chips"><button type="button" class="chip${sel.includes(t0) ? ' on' : ''}" data-f="cald" data-v="${t0}">Aujourd'hui</button><button type="button" class="chip${sel.includes(addDays(t0, 1)) ? ' on' : ''}" data-f="cald" data-v="${addDays(t0, 1)}">Demain</button></div>
+      <div class="panel">${calendarHTML(cm, sel, t0)}</div>
+      <p class="panel-note">${sel.length ? `${sel.length} jour${sel.length > 1 ? 's' : ''} choisi${sel.length > 1 ? 's' : ''} : ${sel.slice().sort().map(d => shortDate(d)).join(', ')}` : 'Touche un ou plusieurs jours.'}</p>`;
+    const ok = s.el.querySelector('[data-f="ok"]'); if (ok) { ok.disabled = !sel.length; ok.textContent = sel.length > 1 ? `Ajouter (${sel.length} jours)` : 'Ajouter'; }
+  };
+  draw();
+  s.el.addEventListener('click', e => {
+    const b = e.target.closest('[data-f]'); if (!b) return;
+    const k = b.dataset.f;
+    if (k === 'cancel') closeTop();
+    if (k === 'cal-move') { const x = parse(cm); x.setMonth(x.getMonth() + +b.dataset.s); cm = iso(x); draw(); }
+    if (k === 'mode') { range = b.dataset.v === '1'; rangeStart = null; draw(); }
+    if (k === 'cald') {
+      const v = b.dataset.v;
+      if (range) { if (!rangeStart) { rangeStart = v; sel = [v]; } else { const [a, z] = [rangeStart, v].sort(); sel = []; for (let d = a; d <= z; d = addDays(d, 1)) sel.push(d); rangeStart = null; } }
+      else sel = sel.includes(v) ? sel.filter(x => x !== v) : [...sel, v];
+      draw();
+    }
+    if (k === 'ok' && sel.length) { closeTop(); onPick(sel.slice().sort()); }
+  });
 }
 function openDatePicker(title, onPick, sub) {
   const t0 = today();
@@ -2711,9 +2756,8 @@ function openTaskForm(task, preset = {}, dayCtx) {
   let unplanLabel = '';
   const dCtx = task ? (dayCtx || (task.rep ? null : task.date)) : null;
   if (task && dCtx && occursOn(task, dCtx) && !isDone(task, dCtx) && !(task.info && !task.srcId && !task.rep)) {
-    const shown = dCtx < t0 ? t0 : dCtx;
-    const where = shown === t0 ? "aujourd'hui" : shown === addDays(t0, 1) ? 'demain' : 'le ' + shortDate(shown);
-    unplanLabel = task.rep ? `Passer pour ${where}` : `Retirer ${where === "aujourd'hui" ? "d'aujourd'hui" : where === 'demain' ? 'de demain' : 'du ' + shortDate(shown)}`;
+    const shown = dCtx < t0 && !task.info ? t0 : dCtx, lj = libJour(shown);   // (une tâche en retard s'affiche aujourd'hui ; un événement garde son jour)
+    unplanLabel = task.rep ? `Passer pour ${lj.pour}` : `Retirer ${lj.de}`;
   }
   let panel = null, calMonth = monthStart(f.date || t0);
   let durBlock = f.seg && f.seg.n > 1 ? f.seg.m : (f.duration || 0), durN = f.seg && f.seg.n > 1 ? f.seg.n : 1;
@@ -3159,11 +3203,21 @@ function openQuick(id, d) {
   // « Reporter à demain » et « Retirer / Passer pour aujourd'hui » directement ici (plus besoin de passer par Modifier)
   let qUnplan = '', qReport = '';
   if (occursOn(t, day) && !done && !(t.info && !t.srcId && !t.rep)) {
-    const shown = day < t0 ? t0 : day, where = shown === t0 ? "aujourd'hui" : shown === addDays(t0, 1) ? 'demain' : 'le ' + shortDate(shown);
-    qUnplan = t.rep ? `Passer pour ${where}` : `Retirer ${where === "aujourd'hui" ? "d'aujourd'hui" : where === 'demain' ? 'de demain' : 'du ' + shortDate(shown)}`;
-    const tg = addDays(shown, 1); qReport = `Reporter ${tg === addDays(t0, 1) ? 'à demain' : 'au ' + shortDate(tg)}`;
+    const shown = day < t0 && !t.info ? t0 : day, lj = libJour(shown);
+    qUnplan = t.rep ? `Passer pour ${lj.pour}` : `Retirer ${lj.de}`;
+    const tg = shown < t0 ? addDays(t0, 1) : addDays(shown, 1); qReport = `Reporter ${tg === addDays(t0, 1) ? 'à demain' : 'au ' + shortDate(tg)}`;
+  }
+  // « Recontacter » un plateau : un bouton qui ouvre directement son Instagram (enregistré dans Backstage)
+  let qInsta = '';
+  if (t.bsRappel) {
+    try {
+      const pid = String(t.bsRappel).replace(/^bs-/, ''), pl = (JSON.parse(localStorage.getItem('backstage_plateaux_v1') || '[]') || []).find(x => String(x.id) === pid);
+      const v = pl && String(pl.instagram || '').trim();
+      if (v) qInsta = /^https?:\/\//i.test(v) ? v : 'https://instagram.com/' + v.replace(/^@/, '').replace(/^(www\.)?instagram\.com\//i, '');
+    } catch (e) {}
   }
   s.body.innerHTML = `<h2 class="sheet-title">« ${h(t.title)} »</h2>
+    ${qInsta ? `<a class="btn wide primary q-insta" href="${h(qInsta)}" target="_blank" rel="noopener">📩 Envoyer un message</a>` : t.bsRappel ? '<p class="panel-note">Pas d’Instagram enregistré pour ce plateau (à ajouter dans Backstage).</p>' : ''}
     <div class="q-etapes">${etapes()}</div>
     ${qReport ? `<button type="button" class="btn wide" data-f="q-report">${ic(P.right, 18, 1.8)}${qReport}</button>` : ''}
     ${qUnplan ? `<button type="button" class="btn wide" data-f="q-unplan">${ic(t.rep ? 'M5 6l7 6-7 6M13 6l7 6-7 6' : 'M4 13h5l1.5 2.5h3L15 13h5M5 5h14l1 8v6H4v-6z', 18, 1.8)}${qUnplan}</button>` : ''}
@@ -3569,7 +3623,8 @@ const A = {
     const el = document.getElementById('day-' + tom); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
   },
   'cats-pop': (el, c) => ouvrirCategories(c.id),
-  'ev-flip': (el, c) => { if (!U.evVerso) U.evVerso = new Set(); U.evVerso.has(c.id) ? U.evVerso.delete(c.id) : U.evVerso.add(c.id); U.evAnim = c.id; refresh(); },
+  'ev-prec': (el, c) => { if (!U.evPrec) U.evPrec = new Set(); U.evPrec.has(c.id) ? U.evPrec.delete(c.id) : U.evPrec.add(c.id); refresh(); },
+  'ev-flip': (el, c) => { if (!U.evVerso) U.evVerso = new Set(); if (U.evVerso.has(c.id)) { U.evVerso.delete(c.id); if (U.evPrec) U.evPrec.delete(c.id); } else U.evVerso.add(c.id); U.evAnim = c.id; refresh(); },
   'place-pl': (el, c) => {   // un plateau gardé, placé sur le jour (sans heure : la soirée)
     const t = S.tasks.find(x => x.id === c.id); if (!t) return;
     if (stack.length) { closeTop(); setTimeout(() => placerPlateau(t, c.d), 380); } else placerPlateau(t, c.d);
@@ -3591,7 +3646,9 @@ const A = {
   'place-choisir': (el, c) => {
     const t = S.tasks.find(x => x.id === c.id); if (!t) return;
     if (stack.length) closeTop();
-    setTimeout(() => openDatePicker(`« ${t.title} »`, d => { placeTask(S.tasks.find(x => x.id === c.id) || t, d); refresh(); closeDayAddSoon && closeDayAddSoon(); toast(`Prévu ${whenLabel(d)} 📅`); }, 'Quel jour ?'), 380);
+    // un modèle (libre, ex. un événement qui revient) : plusieurs jours d'un coup ; sinon un seul jour
+    if (t.free) setTimeout(() => openMultiDatePicker(`« ${t.title} »`, ds => { ds.forEach(d => placeTask(S.tasks.find(x => x.id === c.id) || t, d)); refresh(); closeDayAddSoon && closeDayAddSoon(); toast(ds.length > 1 ? `Prévu ${ds.length} jours 📅` : `Prévu ${whenLabel(ds[0])} 📅`); }, 'Quels jours ?'), 380);
+    else setTimeout(() => openDatePicker(`« ${t.title} »`, d => { placeTask(S.tasks.find(x => x.id === c.id) || t, d); refresh(); closeDayAddSoon && closeDayAddSoon(); toast(`Prévu ${whenLabel(d)} 📅`); }, 'Quel jour ?'), 380);
   },
   'place-on': (el, c) => { const t = S.tasks.find(x => x.id === c.id); if (!t) return; placeTask(t, c.d); if (stack.length) closeTop(); refresh(); toast(`Prévu ${whenLabel(c.d)} 📅`); },
   'open-events': () => { U.todoView = 'events'; openSheet({ render: renderTodo, label: 'Planning' }); },
@@ -3602,7 +3659,9 @@ const A = {
   'new-task': (el, c) => openTaskForm(null, { date: c.d || today() }),
   'new-event': (el, c) => openEventForm(null, { date: c.d || today() }),
   'new-plateau': (el, c) => openPlateauPick(c.d || today()),
-  'plan-other': (el, c) => { const t = S.tasks.find(x => x.id === c.id); if (!t) return; openDatePicker(`« ${t.title} »`, d => { placeTask(S.tasks.find(x => x.id === c.id) || t, d); refresh(); toast(`Prévu ${whenLabel(d)} 📅`); }); },
+  'plan-other': (el, c) => { const t = S.tasks.find(x => x.id === c.id); if (!t) return;
+    if (t.free) { openMultiDatePicker(`« ${t.title} »`, ds => { ds.forEach(d => placeTask(S.tasks.find(x => x.id === c.id) || t, d)); refresh(); toast(ds.length > 1 ? `Prévu ${ds.length} jours 📅` : `Prévu ${whenLabel(ds[0])} 📅`); }, 'Quels jours ?'); return; }
+    openDatePicker(`« ${t.title} »`, d => { placeTask(S.tasks.find(x => x.id === c.id) || t, d); refresh(); toast(`Prévu ${whenLabel(d)} 📅`); }); },
   'plan-tomorrow': (el, c) => { const t = S.tasks.find(x => x.id === c.id); if (!t) return; placeTask(t, addDays(today(), 1)); refresh(); toast('Prévu demain 📅'); },
   'new-task-theme': (el, c) => openTaskForm(null, { themeId: c.id || null }),
   'new-task-nodate': () => openTaskForm(null, { date: null }),

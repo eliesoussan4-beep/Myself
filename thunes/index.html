@@ -587,7 +587,7 @@ function render(){
     <section class="duo pots2">
       <div class="carre"><div class="car" data-car="pots">
         <button type="button" class="t chif pot cagc ac3" data-a="ajuster"><small>Cagnotte</small><span class="ch-r"><b class="${c.cagnotte < 0 ? 'neg' : ''}">${eur(c.cagnotte)}</b><em>${c.parJour >= 0 ? '+' : ''}${eur(c.parJour, false).replace(/\s/g, ' ')}/j</em></span>${c.priseCote > 0 ? `<span class="pris">dont ${eur(c.priseCote, false)} pris sur le côté</span>` : ''}</button>
-        <div class="t chif pot su"><small>🎤 Stand-up</small><span class="su-l"><b>${eur(c.standup, false)}</b><button type="button" class="virer" data-a="su-menu"${c.standup > 0 ? '' : ' disabled'}>Utiliser</button></span></div>
+        <div class="t chif pot su"><small>🎤 Stand-up</small><span class="su-l"><b>${eur(c.standup)}</b><button type="button" class="virer" data-a="su-menu"${c.standup > 0 ? '' : ' disabled'}>Utiliser</button></span></div>
       </div>${pointsH(2)}</div>
       <div class="carre"><button type="button" class="t chif pot ac4" data-a="cote-menu"><small>De côté</small><span class="ch-r"><b class="${c.cote < 0 ? 'neg' : ''}">${eur(c.cote, false)}</b><em>+${eur(c.coteMois, false)}/mois</em></span>${c.priseCote > 0 ? `<span class="pris">−${eur(c.priseCote, false)} ce mois</span>` : ''}</button>${pointsH(2).replace('class="pts"', 'class="pts cache"')}</div>
     </section>

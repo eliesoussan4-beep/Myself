@@ -76,142 +76,6 @@ END:VEVENT
 BEGIN:VEVENT
 LAST-MODIFIED:20261222T004342Z
 DTSTAMP:20261222T004342Z
-LOCATION:Selhurst Park\, London
-X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
-DTSTART:20261227T190000Z
-DTEND:20261227T210000Z
-SUMMARY:Crystal Palace vs Arsenal (A)
-TRANSP:TRANSPARENT
-SEQUENCE:0
-UID:6a3507b354aa884dbc65d2cb
-PRIORITY:5
-X-MICROSOFT-CDO-IMPORTANCE:1
-CLASS:PUBLIC
-DESCRIPTION:Premier League | Matchweek 17 | Watch live on UK - Sky Sports. 
- Join us for analysis and live commentary in The Breakdown Live on the Arsen
- al App and Arsenal.com | Join In #CRYARS\n\nShop Arsenal Direct\nhttps://ec
- al.ai/f/2gRMdY/3NsBs\n\nJoin Membership\nhttps://ecal.ai/f/2gRMf9/3NsBs\n\n
- Download the Arsenal App\nhttps://ecal.ai/f/2gRMfp/3NsBs\n\nLatest Videos\n
- https://ecal.ai/f/2gRMfC/3NsBs\n\nLatest News\nhttps://ecal.ai/f/2gRMfF/3Ns
- Bs\n\nFacebook\nhttps://ecal.ai/f/2gRMfW/3NsBs\n\nX\nhttps://ecal.ai/f/2gRM
- g5/3NsBs\n\nInstagram\nhttps://ecal.ai/f/2gRMgc/3NsBs\n\nTikTok\nhttps://ec
- al.ai/f/2gRMgk/3NsBs\n\nManage my ECAL\nhttps://ecal.ai/f/2gRMgL/3NsBs\n\n
-BEGIN:VALARM
-TRIGGER:-P2DT
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-PT15M
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-LAST-MODIFIED:20261222T004342Z
-DTSTAMP:20261222T004342Z
-LOCATION:Portman Road\, Ipswich
-X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
-DTSTART:20270210T200000Z
-DTEND:20270210T220000Z
-SUMMARY:Ipswich Town vs Arsenal (A)
-TRANSP:TRANSPARENT
-SEQUENCE:0
-UID:6a3507b354aa884cc83aa4bb
-PRIORITY:5
-X-MICROSOFT-CDO-IMPORTANCE:1
-CLASS:PUBLIC
-DESCRIPTION:Premier League | Matchweek 25 | Join us for analysis and live c
- ommentary in The Breakdown Live on the Arsenal App and Arsenal.com | Join I
- n #IPSARS\n\nShop Arsenal Direct\nhttps://ecal.ai/f/2gRMys/3NsBs\n\nJoin Me
- mbership\nhttps://ecal.ai/f/2gRMyz/3NsBs\n\nDownload the Arsenal App\nhttps
- ://ecal.ai/f/2gRMyG/3NsBs\n\nLatest Videos\nhttps://ecal.ai/f/2gRMyJ/3NsBs\
- n\nLatest News\nhttps://ecal.ai/f/2gRMyP/3NsBs\n\nFacebook\nhttps://ecal.ai
- /f/2gRMyZ/3NsBs\n\nX\nhttps://ecal.ai/f/2gRMz7/3NsBs\n\nInstagram\nhttps://
- ecal.ai/f/2gRMzg/3NsBs\n\nTikTok\nhttps://ecal.ai/f/2gRMzj/3NsBs\n\nManage 
- my ECAL\nhttps://ecal.ai/f/2gRMzM/3NsBs\n\n
-BEGIN:VALARM
-TRIGGER:-P2DT
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-PT15M
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-LAST-MODIFIED:20261222T004342Z
-DTSTAMP:20261222T004342Z
-LOCATION:Emirates Stadium\, London
-X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
-DTSTART:20270220T150000Z
-DTEND:20270220T170000Z
-SUMMARY:Arsenal vs Fulham (H)
-TRANSP:TRANSPARENT
-SEQUENCE:0
-UID:6a3507b354aa884ccf093b17
-PRIORITY:5
-X-MICROSOFT-CDO-IMPORTANCE:1
-CLASS:PUBLIC
-DESCRIPTION:Premier League | Matchweek 26 | Join us for analysis and live c
- ommentary in The Breakdown Live on the Arsenal App and Arsenal.com | Join I
- n #ARSFUL\n\nShop Arsenal Direct\nhttps://ecal.ai/f/2gRMzW/3NsBs\n\nJoin Me
- mbership\nhttps://ecal.ai/f/2gRMB3/3NsBs\n\nDownload the Arsenal App\nhttps
- ://ecal.ai/f/2gRMB7/3NsBs\n\nLatest Videos\nhttps://ecal.ai/f/2gRMBg/3NsBs\
- n\nLatest News\nhttps://ecal.ai/f/2gRMBn/3NsBs\n\nFacebook\nhttps://ecal.ai
- /f/2gRMBC/3NsBs\n\nX\nhttps://ecal.ai/f/2gRMBL/3NsBs\n\nInstagram\nhttps://
- ecal.ai/f/2gRMCq/3NsBs\n\nTikTok\nhttps://ecal.ai/f/2gRMCF/3NsBs\n\nManage 
- my ECAL\nhttps://ecal.ai/f/2gRMD4/3NsBs\n\n
-BEGIN:VALARM
-TRIGGER:-P2DT
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-PT15M
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-LAST-MODIFIED:20261222T004342Z
-DTSTAMP:20261222T004342Z
-LOCATION:Old Trafford\, Manchester
-X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
-DTSTART:20270227T150000Z
-DTEND:20270227T170000Z
-SUMMARY:Manchester United vs Arsenal (A)
-TRANSP:TRANSPARENT
-SEQUENCE:0
-UID:6a3507b354aa8848ab04c608
-PRIORITY:5
-X-MICROSOFT-CDO-IMPORTANCE:1
-CLASS:PUBLIC
-DESCRIPTION:Premier League | Matchweek 27 | Join us for analysis and live c
- ommentary in The Breakdown Live on the Arsenal App and Arsenal.com | Join I
- n #MUNARS\n\nShop Arsenal Direct\nhttps://ecal.ai/f/2gRMDj/3NsBs\n\nJoin Me
- mbership\nhttps://ecal.ai/f/2gRMDv/3NsBs\n\nDownload the Arsenal App\nhttps
- ://ecal.ai/f/2gRMDG/3NsBs\n\nLatest Videos\nhttps://ecal.ai/f/2gRMDT/3NsBs\
- n\nLatest News\nhttps://ecal.ai/f/2gRMF2/3NsBs\n\nFacebook\nhttps://ecal.ai
- /f/2gRMFk/3NsBs\n\nX\nhttps://ecal.ai/f/2gRMFt/3NsBs\n\nInstagram\nhttps://
- ecal.ai/f/2gRMFG/3NsBs\n\nTikTok\nhttps://ecal.ai/f/2gRMFP/3NsBs\n\nManage 
- my ECAL\nhttps://ecal.ai/f/2gRMG8/3NsBs\n\n
-BEGIN:VALARM
-TRIGGER:-P2DT
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-PT15M
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-LAST-MODIFIED:20261222T004342Z
-DTSTAMP:20261222T004342Z
 LOCATION:Emirates Stadium\, London
 X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
 DTSTART:20270303T200000Z
@@ -858,40 +722,6 @@ END:VEVENT
 BEGIN:VEVENT
 LAST-MODIFIED:20261222T004342Z
 DTSTAMP:20261222T004342Z
-LOCATION:Emirates Stadium\, London
-X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
-DTSTART:20270206T150000Z
-DTEND:20270206T170000Z
-SUMMARY:Arsenal vs Liverpool (H)
-TRANSP:TRANSPARENT
-SEQUENCE:0
-UID:6a3507b354aa8848ab04c604
-PRIORITY:5
-X-MICROSOFT-CDO-IMPORTANCE:1
-CLASS:PUBLIC
-DESCRIPTION:Premier League | Matchweek 24 | Join us for analysis and live c
- ommentary in The Breakdown Live on the Arsenal App and Arsenal.com | Join I
- n #ARSLIV\n\nShop Arsenal Direct\nhttps://ecal.ai/f/2gRMwP/3NsBs\n\nJoin Me
- mbership\nhttps://ecal.ai/f/2gRMwX/3NsBs\n\nDownload the Arsenal App\nhttps
- ://ecal.ai/f/2gRMx5/3NsBs\n\nLatest Videos\nhttps://ecal.ai/f/2gRMxc/3NsBs\
- n\nLatest News\nhttps://ecal.ai/f/2gRMxq/3NsBs\n\nFacebook\nhttps://ecal.ai
- /f/2gRMxF/3NsBs\n\nX\nhttps://ecal.ai/f/2gRMxM/3NsBs\n\nInstagram\nhttps://
- ecal.ai/f/2gRMxV/3NsBs\n\nTikTok\nhttps://ecal.ai/f/2gRMy2/3NsBs\n\nManage 
- my ECAL\nhttps://ecal.ai/f/2gRMyj/3NsBs\n\n
-BEGIN:VALARM
-TRIGGER:-P2DT
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-PT15M
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-LAST-MODIFIED:20261222T004342Z
-DTSTAMP:20261222T004342Z
 LOCATION:MKM Stadium\, Hull
 X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
 DTSTART:20270116T150000Z
@@ -954,6 +784,182 @@ DESCRIPTION:Reminder
 END:VALARM
 BEGIN:VALARM
 TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+LAST-MODIFIED:00010101T000000Z
+DTSTAMP:00010101T000000Z
+LOCATION:Selhurst Park\, London
+X-ECAL-SCHEDULE:
+DTSTART:20261227T190000Z
+DTEND:20261227T210000Z
+SUMMARY:Crystal Palace vs Arsenal (A)
+TRANSP:TRANSPARENT
+SEQUENCE:0
+UID:6a3507b354aa884dbc65d2cb
+PRIORITY:5
+X-MICROSOFT-CDO-IMPORTANCE:1
+CLASS:PUBLIC
+DESCRIPTION:Premier League | Matchweek 17 | Watch live on TalkSport\, UK - 
+ Sky Sports. Join us for analysis and live commentary in The Breakdown Live 
+ on the Arsenal App and Arsenal.com | Join In #CRYARS\n\nShop Arsenal Direct
+ \nhttps://ecal.ai/f/2gRMdY/3NsBs\n\nJoin Membership\nhttps://ecal.ai/f/2gRM
+ f9/3NsBs\n\nDownload the Arsenal App\nhttps://ecal.ai/f/2gRMfp/3NsBs\n\nLat
+ est Videos\nhttps://ecal.ai/f/2gRMfC/3NsBs\n\nLatest News\nhttps://ecal.ai/
+ f/2gRMfF/3NsBs\n\nFacebook\nhttps://ecal.ai/f/2gRMfW/3NsBs\n\nX\nhttps://ec
+ al.ai/f/2gRMg5/3NsBs\n\nInstagram\nhttps://ecal.ai/f/2gRMgc/3NsBs\n\nTikTok
+ \nhttps://ecal.ai/f/2gRMgk/3NsBs\n\nManage my ECAL\nhttps://ecal.ai/f/2gRMg
+ L/3NsBs\n\n
+X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
+BEGIN:VALARM
+TRIGGER:-P2DT
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+LAST-MODIFIED:00010101T000000Z
+DTSTAMP:00010101T000000Z
+LOCATION:Emirates Stadium\, London
+X-ECAL-SCHEDULE:
+DTSTART:20270207T163000Z
+DTEND:20270207T183000Z
+SUMMARY:Arsenal vs Liverpool (H)
+TRANSP:TRANSPARENT
+SEQUENCE:0
+UID:6a3507b354aa8848ab04c604
+PRIORITY:5
+X-MICROSOFT-CDO-IMPORTANCE:1
+CLASS:PUBLIC
+DESCRIPTION:Premier League | Matchweek 24 | Watch live on UK - Sky Sports. 
+ Join us for analysis and live commentary in The Breakdown Live on the Arsen
+ al App and Arsenal.com | Join In #ARSLIV\n\nShop Arsenal Direct\nhttps://ec
+ al.ai/f/2gRMwP/3NsBs\n\nJoin Membership\nhttps://ecal.ai/f/2gRMwX/3NsBs\n\n
+ Download the Arsenal App\nhttps://ecal.ai/f/2gRMx5/3NsBs\n\nLatest Videos\n
+ https://ecal.ai/f/2gRMxc/3NsBs\n\nLatest News\nhttps://ecal.ai/f/2gRMxq/3Ns
+ Bs\n\nFacebook\nhttps://ecal.ai/f/2gRMxF/3NsBs\n\nX\nhttps://ecal.ai/f/2gRM
+ xM/3NsBs\n\nInstagram\nhttps://ecal.ai/f/2gRMxV/3NsBs\n\nTikTok\nhttps://ec
+ al.ai/f/2gRMy2/3NsBs\n\nManage my ECAL\nhttps://ecal.ai/f/2gRMyj/3NsBs\n\n
+X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
+BEGIN:VALARM
+TRIGGER:-P2DT
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+LAST-MODIFIED:00010101T000000Z
+DTSTAMP:00010101T000000Z
+LOCATION:Portman Road\, Ipswich
+X-ECAL-SCHEDULE:
+DTSTART:20270211T200000Z
+DTEND:20270211T220000Z
+SUMMARY:Ipswich Town vs Arsenal (A)
+TRANSP:TRANSPARENT
+SEQUENCE:0
+UID:6a3507b354aa884cc83aa4bb
+PRIORITY:5
+X-MICROSOFT-CDO-IMPORTANCE:1
+CLASS:PUBLIC
+DESCRIPTION:Premier League | Matchweek 25 | Watch live on UK - TNT Sports. 
+ Join us for analysis and live commentary in The Breakdown Live on the Arsen
+ al App and Arsenal.com | Join In #IPSARS\n\nShop Arsenal Direct\nhttps://ec
+ al.ai/f/2gRMys/3NsBs\n\nJoin Membership\nhttps://ecal.ai/f/2gRMyz/3NsBs\n\n
+ Download the Arsenal App\nhttps://ecal.ai/f/2gRMyG/3NsBs\n\nLatest Videos\n
+ https://ecal.ai/f/2gRMyJ/3NsBs\n\nLatest News\nhttps://ecal.ai/f/2gRMyP/3Ns
+ Bs\n\nFacebook\nhttps://ecal.ai/f/2gRMyZ/3NsBs\n\nX\nhttps://ecal.ai/f/2gRM
+ z7/3NsBs\n\nInstagram\nhttps://ecal.ai/f/2gRMzg/3NsBs\n\nTikTok\nhttps://ec
+ al.ai/f/2gRMzj/3NsBs\n\nManage my ECAL\nhttps://ecal.ai/f/2gRMzM/3NsBs\n\n
+X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
+BEGIN:VALARM
+TRIGGER:-P2DT
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+LAST-MODIFIED:00010101T000000Z
+DTSTAMP:00010101T000000Z
+LOCATION:Old Trafford\, Manchester
+X-ECAL-SCHEDULE:
+DTSTART:20270228T163000Z
+DTEND:20270228T183000Z
+SUMMARY:Manchester United vs Arsenal (A)
+TRANSP:TRANSPARENT
+SEQUENCE:0
+UID:6a3507b354aa8848ab04c608
+PRIORITY:5
+X-MICROSOFT-CDO-IMPORTANCE:1
+CLASS:PUBLIC
+DESCRIPTION:Premier League | Matchweek 27 | Join us for analysis and live c
+ ommentary in The Breakdown Live on the Arsenal App and Arsenal.com | Join I
+ n #MUNARS\n\nShop Arsenal Direct\nhttps://ecal.ai/f/2gRMDj/3NsBs\n\nJoin Me
+ mbership\nhttps://ecal.ai/f/2gRMDv/3NsBs\n\nDownload the Arsenal App\nhttps
+ ://ecal.ai/f/2gRMDG/3NsBs\n\nLatest Videos\nhttps://ecal.ai/f/2gRMDT/3NsBs\
+ n\nLatest News\nhttps://ecal.ai/f/2gRMF2/3NsBs\n\nFacebook\nhttps://ecal.ai
+ /f/2gRMFk/3NsBs\n\nX\nhttps://ecal.ai/f/2gRMFt/3NsBs\n\nInstagram\nhttps://
+ ecal.ai/f/2gRMFG/3NsBs\n\nTikTok\nhttps://ecal.ai/f/2gRMFP/3NsBs\n\nManage 
+ my ECAL\nhttps://ecal.ai/f/2gRMG8/3NsBs\n\n
+X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P2DT
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+LAST-MODIFIED:00010101T000000Z
+DTSTAMP:00010101T000000Z
+LOCATION:Emirates Stadium\, London
+X-ECAL-SCHEDULE:
+DTSTART:20270220T123000Z
+DTEND:20270220T143000Z
+SUMMARY:Arsenal vs Fulham (H)
+TRANSP:TRANSPARENT
+SEQUENCE:0
+UID:6a3507b354aa884ccf093b17
+PRIORITY:5
+X-MICROSOFT-CDO-IMPORTANCE:1
+CLASS:PUBLIC
+DESCRIPTION:Premier League | Matchweek 26 | Join us for analysis and live c
+ ommentary in The Breakdown Live on the Arsenal App and Arsenal.com | Join I
+ n #ARSFUL\n\nShop Arsenal Direct\nhttps://ecal.ai/f/2gRMzW/3NsBs\n\nJoin Me
+ mbership\nhttps://ecal.ai/f/2gRMB3/3NsBs\n\nDownload the Arsenal App\nhttps
+ ://ecal.ai/f/2gRMB7/3NsBs\n\nLatest Videos\nhttps://ecal.ai/f/2gRMBg/3NsBs\
+ n\nLatest News\nhttps://ecal.ai/f/2gRMBn/3NsBs\n\nFacebook\nhttps://ecal.ai
+ /f/2gRMBC/3NsBs\n\nX\nhttps://ecal.ai/f/2gRMBL/3NsBs\n\nInstagram\nhttps://
+ ecal.ai/f/2gRMCq/3NsBs\n\nTikTok\nhttps://ecal.ai/f/2gRMCF/3NsBs\n\nManage 
+ my ECAL\nhttps://ecal.ai/f/2gRMD4/3NsBs\n\n
+X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P2DT
 ACTION:DISPLAY
 DESCRIPTION:Reminder
 END:VALARM

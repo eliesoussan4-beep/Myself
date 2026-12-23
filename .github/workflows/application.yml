@@ -30,7 +30,10 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - uses: android-actions/setup-android@v3
+      # (le SDK Android est déjà installé sur les machines de GitHub : on accepte juste les licences,
+      #  Gradle télécharge lui-même ce qui manque)
+      - name: Licences Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Créer le projet Capacitor
         run: |

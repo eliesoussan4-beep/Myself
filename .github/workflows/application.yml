@@ -1,0 +1,98 @@
+# Fabrique l'application Android de Mon quotidien (APK) et la publie dans « Releases ».
+# Lancer : onglet Actions › « Application Android » › Run workflow.
+# Elle se relance aussi toute seule quand le dossier app-android/ change (ex. un widget).
+# L'app affiche le site https://eliesoussan4-beep.github.io/Myself/ : une mise à jour du site
+# arrive donc dans l'app sans refaire l'APK.
+name: Application Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'app-android/**'
+      - '.github/workflows/application.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Créer le projet Capacitor
+        run: |
+          mkdir -p build-app/www
+          cd build-app
+          npm init -y > /dev/null
+          npm install @capacitor/core@9 @capacitor/cli@9 @capacitor/android@9 @capacitor/share@9 @capacitor/filesystem@9
+          cp ../app-android/capacitor.config.json .
+          cp ../app-android/hors-ligne.html www/hors-ligne.html
+          cp www/hors-ligne.html www/index.html
+          npx cap add android
+
+      - name: Icône, écran de démarrage et code natif (widgets)
+        run: |
+          cd build-app
+          cp -r ../app-android/res/. android/app/src/main/res/
+          if [ -d ../app-android/natif ]; then cp -r ../app-android/natif/. android/app/src/main/; fi
+
+      - name: Numéro de version et signature
+        env:
+          KS_PASS: ${{ secrets.APP_KEY_PASSWORD }}
+        run: |
+          cd build-app/android
+          if [ -z "$KS_PASS" ]; then echo "::error::Il manque le secret APP_KEY_PASSWORD (Settings › Secrets and variables › Actions)."; exit 1; fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in ../../app-android/keystore.enc -out app/myself.jks -pass env:KS_PASS
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" app/build.gradle
+          cat >> app/build.gradle << 'GRADLE'
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file('myself.jks')
+                      storePassword System.getenv('KS_PASS')
+                      keyAlias 'myself'
+                      keyPassword System.getenv('KS_PASS')
+                      storeType 'pkcs12'
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
+              }
+          }
+          GRADLE
+          grep -n "versionCode\|versionName" app/build.gradle
+
+      - name: Fabriquer l'APK
+        env:
+          KS_PASS: ${{ secrets.APP_KEY_PASSWORD }}
+        run: |
+          cd build-app/android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk ../../MonQuotidien.apk
+
+      - name: Publier dans Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "app-v${{ github.run_number }}" MonQuotidien.apk \
+            --title "Mon quotidien · version 1.${{ github.run_number }}" \
+            --notes "Télécharge MonQuotidien.apk sur ton téléphone et ouvre-le pour installer ou mettre à jour l'application." \
+            --latest

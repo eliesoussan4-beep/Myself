@@ -1,0 +1,14 @@
+{
+  "appId": "fr.elie.monquotidien",
+  "appName": "Mon quotidien",
+  "webDir": "www",
+  "backgroundColor": "#11151C",
+  "server": {
+    "url": "https://eliesoussan4-beep.github.io/Myself/",
+    "androidScheme": "https",
+    "errorPath": "hors-ligne.html"
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "native", "initialViewportFitValueHint": "cover" }
+  }
+}

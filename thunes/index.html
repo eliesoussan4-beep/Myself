@@ -932,11 +932,14 @@ function exporterFacture(partager, dlg){
       historique:[...hist, {num:E.num, date:E.date, livraison:E.livraison, delai:E.delai, client:cl.id, nomClient:cl.nom, total:tot, lignes, faite:Date.now()}].slice(-200)};
     ecrire(D); dlg.close(); toast(`Facture ${E.num} prête ✓`);
   };
+  const natif = (() => { try{ return window.parent !== window && typeof window.parent.quotidienPartagerFichier === 'function' && window.parent.Capacitor && window.parent.Capacitor.isNativePlatform() ? window.parent.quotidienPartagerFichier : null; }catch(e){ return null; } })();
+  if(natif){ natif(blob, nom).then(fini); return; }   // dans l'application Android : feuille de partage du téléphone
   if(partager && navigator.canShare && navigator.canShare({files:[fichier]})){
     navigator.share({files:[fichier], title:nom}).then(fini).catch(x => { if(x && x.name === 'AbortError') return; telecharger(blob, nom); fini(); });
   } else { telecharger(blob, nom); fini(); }
 }
 function telecharger(blob, nom){
+  try{ const P = window.parent; if(P !== window && typeof P.quotidienPartagerFichier === 'function' && P.Capacitor && P.Capacitor.isNativePlatform()){ P.quotidienPartagerFichier(blob, nom); return; } }catch(e){}
   const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = nom; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 4000);
 }

@@ -233,6 +233,7 @@ main{gap:12px;padding-top:8px}   /* serré : tout l’accueil tient sur un écra
 .feuille h3 small{font-size:12px;color:var(--muted);font-family:var(--body)}
 /* Fenêtre au milieu de l'écran (pas un volet du bas) */
 dialog.conf .pop-h h2{font-size:19px;line-height:1.3}
+.conf-d{margin:0;padding:0 16px 4px;font-size:13.5px}
 .conf-b{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 16px 16px}
 .conf-b .btn{margin:0}
 .btn.danger{background:#C8443B;border-color:#C8443B;color:#fff}
@@ -1426,9 +1427,29 @@ async function rafraichirDispos(){
   s.addEventListener('scroll', () => { positionDispos = s.scrollLeft; const i = Math.round(s.scrollLeft / Math.max(1, s.clientWidth)); pts.forEach((p, j) => p.classList.toggle('on', i === j)); }, {passive:true});
   s.dispatchEvent(new Event('scroll'));
 }
+/* ---------- Dans l'application Android (Capacitor) : partager un fichier ou un texte par la feuille de partage du téléphone ---------- */
+const capNatif = () => { try{ const C = window.Capacitor; return C && typeof C.isNativePlatform === 'function' && C.isNativePlatform() ? C : null; }catch(e){ return null; } };
+const plugCap = n => { const C = capNatif(); if(!C) return null; return (C.Plugins && C.Plugins[n]) || (typeof C.registerPlugin === 'function' ? C.registerPlugin(n) : null); };
+async function partagerFichierNatif(blob, nom){
+  const Fs = plugCap('Filesystem'), Sh = plugCap('Share'); if(!Fs || !Sh) return false;
+  try{
+    const b64 = await new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1] || ''); fr.onerror = ko; fr.readAsDataURL(blob); });
+    const w = await Fs.writeFile({path:nom, data:b64, directory:'CACHE'});
+    await Sh.share({title:nom, files:[w.uri], dialogTitle:nom});
+  }catch(e){ if(!/cancel/i.test(String(e && (e.message || e)))) toast('Partage impossible : ' + (e && e.message || e)); }
+  return true;
+}
+async function partagerTexteNatif(texte, titre){
+  const Sh = plugCap('Share'); if(!Sh) return false;
+  try{ await Sh.share({title:titre || '', text:texte, dialogTitle:titre || 'Partager'}); }catch(e){}
+  return true;
+}
+window.quotidienPartagerFichier = partagerFichierNatif;   // (utilisé par Thunes pour les factures)
+window.quotidienPartagerTexte = partagerTexteNatif;
 let positionDispos = 0, nbPlDispos = -1;
 async function partagerDispos(){
   const crit = critDispos(), txt = texteDispos(calculerDispos(crit).filter(r => r.ok), crit);
+  if(await partagerTexteNatif(txt, 'Mes dispos')) return;
   if(navigator.share){ try{ await navigator.share({text:txt}); return; }catch(err){ if(err && err.name === 'AbortError') return; } }
   toast((await copierTexte(txt)) ? 'Dispos copiées ✓' : 'Partage indisponible.');
 }
@@ -1480,6 +1501,7 @@ $('#dispos').addEventListener('click', async e => {
   const txt = numerosDispos(calculerDispos(critEdit).filter(r => r.ok));
   if(a.dataset.dact === 'copier') $('#d-msg').textContent = !txt ? 'Aucun jour libre à copier.' : (await copierTexte(txt)) ? `Copié : ${txt}` : 'Copie impossible.';
   if(a.dataset.dact === 'partager'){
+    if(await partagerTexteNatif(txt, 'Mes dispos')) return;
     if(navigator.share){ try{ await navigator.share({text:txt}); return; }catch(err){ if(err && err.name === 'AbortError') return; } }
     $('#d-msg').textContent = (await copierTexte(txt)) ? 'Partage indisponible : texte copié.' : 'Partage indisponible.';
   }
@@ -2095,6 +2117,7 @@ async function exporterTout(){
   const data = {app:'mon-quotidien-tout', version:2, date:new Date().toISOString(), bases, locaux, retours};
   const nom = `mon-quotidien-${iso(new Date())}.json`;
   const fichier = new File([JSON.stringify(data)], nom, {type:'application/json'});
+  if(await partagerFichierNatif(fichier, nom)) return;   // dans l'application Android : feuille de partage (Drive, Fichiers, WhatsApp…)
   // Sur téléphone : feuille de partage (Enregistrer dans Fichiers, Drive…) ; sinon téléchargement
   // Android : enregistré directement dans Téléchargements. iPhone : feuille de partage.
   if(!/Android/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({files:[fichier]})){
@@ -2459,6 +2482,263 @@ function squeletteVoyB(){ const b = document.querySelector('.voy-b'); if(b) b.cl
 // Pendant un voyage, le taux est remis à jour une fois par jour
 (async () => { const v = voyageEnCours(); if(!v || !v.devise || v.devise === 'EUR' || (v.tauxDate && Date.now() - v.tauxDate < 864e5)) return;
   try{ const t = await tauxDevise(v.devise), l = lireVoyages(), x = l.find(y => y.id === v.id); if(x){ x.taux = t; x.tauxDate = Date.now(); ecrireVoyages(l); } }catch(e){} })();
+/* ---------- ☁️ Compte et synchronisation (Supabase) ----------
+   Toutes les données (bases IndexedDB des apps + clés localStorage des apps) sont copiées sur le serveur,
+   une ligne par élément (table « donnees » : app, cle, valeur, supprime, maj). Toutes les quelques secondes,
+   on compare l'état du téléphone à ce qui a déjà été envoyé (une empreinte par élément) et on envoie ce qui a
+   changé ; on récupère ce que les autres appareils ont changé (et on est prévenu en direct par le temps réel).
+   Les apps n'ont rien à faire : on écrit dans leur stockage, puis on les recharge quand elles ne sont pas utilisées. */
+const SB_URL = 'https://nfrqgihxdwlocoswshwp.supabase.co', SB_CLE = 'sb_publishable_TLCeIIYEJvicKPn4dP7tIw_UkeqxOQn';
+const SB_JETON = 'sb-nfrqgihxdwlocoswshwp-auth-token';
+const CLE_SYNC = 'quotidien-sync', CLE_SYNC_ETAT = 'quotidien-sync-etat', CLE_APPAREIL = 'quotidien-sync-appareil';
+let sb = null, syncUid = null, syncEmail = '', syncEnCours = null, syncRelancer = false, syncCanal = null, syncErreurs = 0, syncDernierTirage = 0;
+const appsAChanger = new Set();
+const APPAREIL = (() => { try{ let a = localStorage.getItem(CLE_APPAREIL); if(!a){ a = Math.random().toString(36).slice(2, 10); localStorage.setItem(CLE_APPAREIL, a); } return a; }catch(e){ return 'x'; } })();
+const lireSync = () => { try{ return JSON.parse(localStorage.getItem(CLE_SYNC) || '{}') || {}; }catch(e){ return {}; } };
+const ecrireSync = m => { const d = {...lireSync(), ...m}; try{ localStorage.setItem(CLE_SYNC, JSON.stringify(d)); }catch(e){} return d; };
+const lireEtat = () => { try{ return JSON.parse(localStorage.getItem(CLE_SYNC_ETAT) || '{}') || {}; }catch(e){ return {}; } };
+const ecrireEtat = e => { try{ localStorage.setItem(CLE_SYNC_ETAT, JSON.stringify(e)); }catch(x){} };
+// Empreinte stable (clés triées : le serveur ne garde pas l'ordre des clés d'un objet)
+const stable = v => v === null || typeof v !== 'object' ? JSON.stringify(v) ?? 'null' : Array.isArray(v) ? '[' + v.map(stable).join(',') + ']' : '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
+const empreinte = str => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for(let i = 0; i < str.length; i++){ const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36); };
+const basesSync = () => APPS.filter(a => a.base && !a.cache);
+// Clés localStorage synchronisées : celles des apps (Backstage, Thunes, Carnet…), les notes de modifs et le calcul de remise
+const cleSync = k => !!k && !/^quotidien-(sync|drive|theme|retour-brouillon|accueil)/.test(k) && !k.startsWith('sb-')
+  && (k === 'quotidien-retours' || k.startsWith('courses_') || APPS.some(a => estLocale(a) && !a.cache && k.startsWith(a.prefixe)));
+const appDeLigne = (app, cle) => app === 'local' ? (APPS.find(a => estLocale(a) && cle.startsWith(a.prefixe)) || {}).id : (APPS.find(a => a.base === app) || {}).id;
+// Tout ce qui est sur ce téléphone : id « app|cle » → {app, cle, v, h}
+async function instantane(){
+  const out = new Map();
+  for(const app of basesSync()){
+    await lire(app.base, async db => {
+      for(const n of Array.from(db.objectStoreNames)){
+        const os = db.transaction(n).objectStore(n), [ks, vs] = await Promise.all([req(os.getAllKeys()), req(os.getAll())]);
+        ks.forEach((k, i) => { const cle = n + '\u0001' + JSON.stringify(k); out.set(app.base + '|' + cle, {app:app.base, cle, v:vs[i], h:empreinte(stable(vs[i]))}); });
+      }
+    });
+  }
+  try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(!cleSync(k)) continue; const v = localStorage.getItem(k); out.set('local|' + k, {app:'local', cle:k, v, h:empreinte(stable(v))}); } }catch(e){}
+  return out;
+}
+function chargerSupabase(){
+  if(window.supabase && window.supabase.createClient) return Promise.resolve();
+  return new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = 'vendor/supabase.js?v=' + VERSION; sc.onload = ok; sc.onerror = () => ko(new Error('Impossible de charger le module de synchronisation (Internet ?)')); document.head.appendChild(sc); });
+}
+async function clientSb(){
+  if(sb) return sb;
+  await chargerSupabase();
+  sb = window.supabase.createClient(SB_URL, SB_CLE, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:false, storageKey:SB_JETON}});
+  sb.auth.onAuthStateChange((ev, session) => { if(ev === 'SIGNED_OUT'){ arreterSync(); } else if(session && session.user && session.user.id !== syncUid){ syncUid = session.user.id; syncEmail = session.user.email || ''; } });
+  return sb;
+}
+// Envoi : ce qui a changé depuis le dernier envoi (et les suppressions)
+async function pousser(){
+  const snap = await instantane(), etat = lireEtat(), rows = [];
+  for(const [id, x] of snap) if(etat[id] !== x.h) rows.push({id, r:{user_id:syncUid, app:x.app, cle:x.cle, valeur:x.v === undefined ? null : x.v, supprime:false, appareil:APPAREIL}, h:x.h});
+  for(const id of Object.keys(etat)) if(!snap.has(id)){ const i = id.indexOf('|'); rows.push({id, r:{user_id:syncUid, app:id.slice(0, i), cle:id.slice(i + 1), valeur:null, supprime:true, appareil:APPAREIL}, h:null}); }
+  for(let i = 0; i < rows.length; i += 300){
+    const lot = rows.slice(i, i + 300);
+    const {error} = await sb.from('donnees').upsert(lot.map(x => x.r), {onConflict:'user_id,app,cle'});
+    if(error) throw error;
+    const e2 = lireEtat(); lot.forEach(x => { if(x.h == null) delete e2[x.id]; else e2[x.id] = x.h; }); ecrireEtat(e2);
+  }
+  if(rows.length) ecrireSync({envoi:Date.now()});
+  return rows.length;
+}
+// Réception : ce que les autres appareils ont changé depuis la dernière fois
+async function tirer(forcer = false){
+  const st = lireSync(), depuis = forcer ? '1970-01-01T00:00:00Z' : (st.derniere || '1970-01-01T00:00:00Z'), lignes = [];
+  for(let off = 0; ; off += 1000){
+    const {data, error} = await sb.from('donnees').select('app,cle,valeur,supprime,maj,appareil').gt('maj', depuis).order('maj', {ascending:true}).order('app').order('cle').range(off, off + 999);
+    if(error) throw error;
+    lignes.push(...data); if(data.length < 1000) break;
+  }
+  syncDernierTirage = Date.now();
+  if(lignes.length) await appliquerDistant(lignes, forcer);
+  const max = lignes.reduce((m, x) => x.maj > m ? x.maj : m, st.derniere || '');
+  ecrireSync({derniere:max || st.derniere || null, tirage:Date.now()});
+  return lignes.length;
+}
+// Écrire dans le téléphone ce qui vient du serveur (sauf un élément modifié ici et pas encore envoyé : il gagne)
+async function appliquerDistant(lignes, forcer){
+  const snap = await instantane(), etat = forcer ? {} : lireEtat(), ops = new Map(), vus = new Set();
+  for(const r of lignes){
+    const id = r.app + '|' + r.cle, loc = snap.get(id), hLoc = loc ? loc.h : null;
+    vus.add(id);
+    const sale = !forcer && loc && etat[id] !== hLoc;
+    if(r.supprime){
+      if(!loc){ delete etat[id]; continue; }
+      if(sale) continue;
+      ops.set(id, {app:r.app, cle:r.cle, suppr:true}); delete etat[id];
+    } else {
+      const h = empreinte(stable(r.valeur));
+      if(h === hLoc){ etat[id] = h; continue; }
+      if(sale) continue;
+      ops.set(id, {app:r.app, cle:r.cle, v:r.valeur}); etat[id] = h;
+    }
+  }
+  // « Prendre le serveur » : ce qui est ici et pas sur le serveur disparaît (ex. les catégories créées par défaut)
+  if(forcer) for(const [id, x] of snap) if(!vus.has(id)) ops.set(id, {app:x.app, cle:x.cle, suppr:true});
+  await ecrireOps([...ops.values()]);
+  ecrireEtat(etat);
+  [...ops.values()].forEach(o => { const a = appDeLigne(o.app, o.cle); if(a) appsAChanger.add(a); if(o.app === 'local' && o.cle === CLE_RETOURS) appsAChanger.add('accueil'); });
+  if(ops.size){ appsAChanger.add('accueil'); rechargerApps(); }
+}
+async function ecrireOps(ops){
+  for(const o of ops.filter(o => o.app === 'local')){
+    try{ if(o.suppr) localStorage.removeItem(o.cle); else localStorage.setItem(o.cle, typeof o.v === 'string' ? o.v : JSON.stringify(o.v)); }catch(e){}
+  }
+  const parBase = new Map(); ops.filter(o => o.app !== 'local').forEach(o => { if(!parBase.has(o.app)) parBase.set(o.app, []); parBase.get(o.app).push(o); });
+  for(const [base, l] of parBase){
+    const app = APPS.find(a => a.base === base); if(!app) continue;
+    let db = await ouvrirBase(base);
+    if(!db){ await creerFrame(app).charge; db = await attendreBase(base); }   // l'app crée d'abord sa base
+    if(!db) continue;
+    try{
+      const tables = [...new Set(l.map(o => o.cle.split('\u0001')[0]))].filter(n => aTable(db, n));
+      if(!tables.length) continue;
+      await new Promise((ok, ko) => {
+        const tx = db.transaction(tables, 'readwrite');
+        for(const o of l){
+          const i = o.cle.indexOf('\u0001'), n = o.cle.slice(0, i); if(!tables.includes(n)) continue;
+          let k; try{ k = JSON.parse(o.cle.slice(i + 1)); }catch(e){ continue; }
+          const os = tx.objectStore(n);
+          if(o.suppr) os.delete(k); else if(os.keyPath == null) os.put(o.v, k); else os.put(o.v);
+        }
+        tx.oncomplete = ok; tx.onerror = () => ko(tx.error); tx.onabort = () => ko(tx.error);
+      });
+    } finally{ db.close(); }
+  }
+}
+// Une app dont les données ont changé ailleurs est rechargée… dès qu'on ne s'en sert pas (rien d'ouvert, pas en train d'écrire)
+function rechargerApps(){
+  clearTimeout(rechargerApps.t);
+  for(const id of [...appsAChanger]){
+    if(id === 'accueil'){ appsAChanger.delete(id); planifierAccueil(200); continue; }
+    const f = frames.get(id); if(!f){ appsAChanger.delete(id); continue; }
+    let occupe = false;
+    if(id === actif || f.classList.contains('superpose')){
+      try{ const d = f.contentDocument, a = d.activeElement; occupe = !!(d.querySelector('dialog[open], .sheet, .volet.ouvert, .np-fond, [id$="-modal-overlay"][style*="flex"]') || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))); }catch(e){}
+    }
+    if(occupe) continue;
+    appsAChanger.delete(id);
+    try{ f.contentWindow.location.reload(); }catch(e){}
+    if(id === actif) toast('Mis à jour depuis un autre appareil ☁️');
+  }
+  if(appsAChanger.size) rechargerApps.t = setTimeout(rechargerApps, 3000);
+}
+// Un tour : recevoir puis envoyer
+async function synchroniser({forcer = false, tirage = true} = {}){
+  if(!syncUid || !sb) return;
+  if(syncEnCours){ syncRelancer = true; return syncEnCours; }
+  syncEnCours = (async () => {
+    try{
+      if(tirage) await tirer(forcer);
+      await pousser();
+      syncErreurs = 0; ecrireSync({ok:Date.now(), erreur:null});
+    }catch(e){
+      syncErreurs++; ecrireSync({erreur:String(e && (e.message || e)).slice(0, 160)});
+      if(syncErreurs === 3) toast('Synchronisation en pause : ' + (e && e.message || 'pas de connexion') + '. Ça reprendra tout seul.');
+    }finally{ syncEnCours = null; }
+    if(syncRelancer){ syncRelancer = false; setTimeout(() => synchroniser(), 200); }
+  })();
+  return syncEnCours;
+}
+// Toutes les 5 s (app visible) : envoi de ce qui a changé ; réception toutes les 30 s, et tout de suite quand le temps réel prévient
+let syncMinuteur = null;
+function demarrerSync(session){
+  syncUid = session.user.id; syncEmail = session.user.email || '';
+  ecrireSync({uid:syncUid, email:syncEmail});
+  clearInterval(syncMinuteur);
+  syncMinuteur = setInterval(() => { if(document.visibilityState !== 'visible') return; synchroniser({tirage:Date.now() - syncDernierTirage > 30000}); }, 5000);
+  try{
+    if(syncCanal) sb.removeChannel(syncCanal);
+    syncCanal = sb.channel('donnees-' + APPAREIL).on('postgres_changes', {event:'*', schema:'public', table:'donnees', filter:'user_id=eq.' + syncUid}, p => {
+      if(p && p.new && p.new.appareil === APPAREIL) return;
+      clearTimeout(demarrerSync.t); demarrerSync.t = setTimeout(() => synchroniser(), 600);
+    }).subscribe();
+  }catch(e){}
+  synchroniser();
+}
+function arreterSync(){ clearInterval(syncMinuteur); syncMinuteur = null; try{ if(syncCanal && sb) sb.removeChannel(syncCanal); }catch(e){} syncCanal = null; syncUid = null; }
+document.addEventListener('visibilitychange', () => {
+  if(!syncUid) return;
+  if(document.visibilityState === 'hidden') synchroniser({tirage:false});   // on range le téléphone : on envoie tout de suite
+  else synchroniser();
+});
+// Au démarrage : si on s'est déjà connecté sur cet appareil, la synchronisation reprend toute seule
+(async () => {
+  try{ if(!localStorage.getItem(SB_JETON)) return; }catch(e){ return; }
+  try{ const c = await clientSb(), {data} = await c.auth.getSession(); if(data && data.session) demarrerSync(data.session); }catch(e){ console.warn(e); }
+})();
+// La 1re fois sur un appareil : envoyer ses données, ou prendre celles du serveur
+async function premiereSynchro(){
+  const {count, error} = await sb.from('donnees').select('cle', {count:'exact', head:true}).eq('supprime', false);
+  if(error) throw error;
+  const snap = await instantane();
+  ecrireEtat({}); ecrireSync({derniere:null});
+  if(!count){ toast('Envoi de tes données sur le serveur…'); await pousser(); ecrireSync({ok:Date.now()}); toast(`☁️ ${snap.size} éléments envoyés : tes autres appareils peuvent maintenant se connecter.`); return; }
+  let forcer = true;
+  if(snap.size > 25) forcer = await confirmerJoli('Ce téléphone a déjà des données', 'Prendre celles du serveur', 'Garder et fusionner', false,
+    `Le serveur a déjà ${count} éléments (envoyés par un autre appareil). « Prendre celles du serveur » remplace ce qu'il y a ici (recommandé si cet appareil est nouveau). « Fusionner » garde tout et envoie ce qui manque.`);
+  toast('Récupération de tes données…');
+  await tirer(forcer); await pousser(); ecrireSync({ok:Date.now()});
+  toast('☁️ Tes données sont à jour sur cet appareil.');
+}
+const ilYaSync = ts => { if(!ts) return 'jamais'; const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : `il y a ${Math.round(m / 60)} h`; };
+function syncResume(){ const st = lireSync(); return syncUid || st.uid && localStorage.getItem(SB_JETON) ? `${esc(syncEmail || st.email || 'connecté')} · ${st.erreur ? 'en pause' : 'à jour ' + ilYaSync(st.ok)}` : 'pas connecté : tes données restent sur ce téléphone'; }
+// La fenêtre « Compte » (dans les réglages)
+let compteEmail = '';
+function ouvrirCompte(etape){
+  const dlg = $('#reglages'), st = lireSync();
+  const tete = `<div class="reg-tete"><button type="button" class="reg-retour" data-act="vue-menu" aria-label="Retour">${svg('<path d="M15 6l-6 6 6 6"/>', 20)}</button><h2>Compte</h2></div>`;
+  if(syncUid) dlg.innerHTML = `<div class="feuille reg">${tete}
+    <p class="hint">Connecté : <b>${esc(syncEmail)}</b>. Tout ce que tu fais est copié sur le serveur en quelques secondes, et arrive sur tes autres appareils (téléphone, Mac, tablette) où tu es connecté avec le même email.</p>
+    <div class="etat"><div><span>Dernière synchro</span><b>${st.erreur ? 'en pause' : ilYaSync(st.ok)}</b></div>${st.erreur ? `<div><span>Erreur</span><b>${esc(st.erreur)}</b></div>` : ''}<div><span>Éléments synchronisés</span><b>${Object.keys(lireEtat()).length}</b></div></div>
+    <div class="ligne2"><button type="button" class="btn primaire" data-cpt="sync">Synchroniser maintenant</button><button type="button" class="btn" data-cpt="deco">Se déconnecter</button></div>
+    <button type="button" class="btn" data-act="fermer">Fermer</button></div>`;
+  else dlg.innerHTML = `<div class="feuille reg">${tete}
+    <p class="hint">Connecte-toi pour que tes données soient copiées en ligne et partagées entre ton téléphone, ton Mac et ta tablette. La 1re fois, touche « Créer mon compte » ; ensuite, sur chaque appareil, « Se connecter » avec le même email et le même mot de passe.</p>
+    <label class="champ">Email<input id="cpt-email" type="email" inputmode="email" autocomplete="email" placeholder="toi@exemple.com" value="${esc(compteEmail || st.email || '')}"></label>
+    <label class="champ">Mot de passe<input id="cpt-mdp" type="password" autocomplete="current-password" placeholder="8 caractères au moins"></label>
+    <p class="msg" id="cpt-msg"></p>
+    <div class="ligne2"><button type="button" class="btn" data-cpt="creer">Créer mon compte</button><button type="button" class="btn primaire" data-cpt="connexion">Se connecter</button></div>
+    <button type="button" class="btn" data-act="fermer">Fermer</button></div>`;
+  if(!dlg.open) dlg.showModal();
+}
+$('#reglages').addEventListener('click', async e => {
+  const b = e.target.closest('[data-cpt]'); if(!b) return;
+  const msg = t => { const m = $('#cpt-msg'); if(m) m.textContent = t; };
+  const a = b.dataset.cpt;
+  try{
+    if(a === 'creer' || a === 'connexion'){
+      const em = ($('#cpt-email').value || '').trim().toLowerCase(), mdp = $('#cpt-mdp').value || '';
+      if(!/^\S+@\S+\.\S+$/.test(em)){ msg('Écris ton adresse email.'); return; }
+      if(mdp.length < 8){ msg('Le mot de passe doit faire au moins 8 caractères.'); return; }
+      const lib = b.textContent; b.disabled = true; b.textContent = a === 'creer' ? 'Création…' : 'Connexion…';
+      const c = await clientSb();
+      const {data, error} = a === 'creer' ? await c.auth.signUp({email:em, password:mdp}) : await c.auth.signInWithPassword({email:em, password:mdp});
+      if(error || !data.session){
+        b.disabled = false; b.textContent = lib; compteEmail = em;
+        const m = error && error.message || '';
+        msg(/already|registered|exists/i.test(m) ? 'Ce compte existe déjà : touche « Se connecter ».'
+          : /invalid login|credentials/i.test(m) ? 'Email ou mot de passe incorrect.'
+          : /not confirmed|confirm/i.test(m) || (!error && !data.session) ? 'Le compte attend une confirmation par mail : dans Supabase, coupe « Confirm email » (Authentication › Sign In / Providers › Email), puis réessaie.'
+          : m || 'Connexion impossible.');
+        return;
+      }
+      compteEmail = em; syncUid = data.session.user.id; syncEmail = data.session.user.email || em;
+      ouvrirCompte();
+      await premiereSynchro();
+      demarrerSync(data.session); ouvrirCompte();
+    }
+    if(a === 'sync'){ b.disabled = true; b.textContent = 'Synchronisation…'; await synchroniser({forcer:false}); ouvrirCompte(); toast(lireSync().erreur ? 'Synchro impossible : ' + lireSync().erreur : '☁️ Tout est à jour'); }
+    if(a === 'deco'){
+      if(!await confirmerJoli('Se déconnecter ?', 'Se déconnecter', 'Annuler', false, 'Tes données restent sur cet appareil, mais elles ne seront plus synchronisées.')) return;
+      arreterSync(); try{ await sb.auth.signOut(); }catch(x){} ecrireEtat({}); ecrireSync({derniere:null, uid:null, ok:null}); ouvrirCompte();
+    }
+  }catch(err){ console.error(err); msg(String(err && (err.message || err))); b.disabled = false; }
+});
 // La page cachée (le Carnet) : par-dessus tout, avec un bouton pour revenir
 function ouvrirCarnet(){
   const app = APPS.find(a => a.secret); if(!app) return;
@@ -2481,6 +2761,7 @@ function ouvrirReglages(vue = 'menu'){
   if(vue === 'menu') dlg.innerHTML = `<div class="feuille reg">
     <h2>Réglages</h2>
     <div class="reg-l">
+      ${ligne('vue-compte', '☁️', 'Compte et synchronisation', syncResume())}
       ${ligne('vue-sauvegarde', '💾', 'Sauvegarde', 'exporter, importer, Drive')}
       ${APPS.some(a => a.id === 'thunes' && !a.cache) ? ligne('thunes-zero', '💰', 'Thunes : repartir de zéro', 'cagnotte et côté de départ') : ''}
     </div>
@@ -2515,6 +2796,7 @@ $('#reglages').addEventListener('click', e => {
   if(b.dataset.act === 'fermer') dlg.close();
   else if(b.dataset.act === 'carnet'){ dlg.close(); ouvrirCarnet(); }
   else if(b.dataset.act === 'vue-sauvegarde') ouvrirReglages('sauvegarde');
+  else if(b.dataset.act === 'vue-compte') ouvrirCompte();
   else if(b.dataset.act === 'vue-menu') ouvrirReglages('menu');
   else if(b.dataset.act === 'thunes-zero'){ dlg.close(); thunesZero(); }
   else if(b.dataset.act === 'exporter') exporterTout();
@@ -2541,10 +2823,10 @@ $('#reglages').addEventListener('click', e => {
 
 /* ---------- Retours : noter une modif pendant l'utilisation (temporaire, voir RETOURS dans apps.js) ---------- */
 // Une petite fenêtre de confirmation (au lieu de la boîte grise du navigateur) : renvoie true si on valide
-function confirmerJoli(texte, oui = 'Supprimer'){
+function confirmerJoli(texte, oui = 'Supprimer', non = 'Annuler', danger = true, detail = ''){
   return new Promise(res => {
     const d = document.createElement('dialog'); d.className = 'popup conf';
-    d.innerHTML = `<div class="pop"><div class="pop-h"><h2>${esc(texte)}</h2></div><div class="conf-b"><button type="button" class="btn" data-c="0">Annuler</button><button type="button" class="btn primaire danger" data-c="1">${esc(oui)}</button></div></div>`;
+    d.innerHTML = `<div class="pop"><div class="pop-h"><h2>${esc(texte)}</h2></div>${detail ? `<p class="hint conf-d">${esc(detail)}</p>` : ''}<div class="conf-b"><button type="button" class="btn" data-c="0">${esc(non)}</button><button type="button" class="btn primaire${danger ? ' danger' : ''}" data-c="1">${esc(oui)}</button></div></div>`;
     const fin = v => { d.close(); d.remove(); res(v); };
     d.addEventListener('click', e => { if(e.target === d) return fin(false); const b = e.target.closest('[data-c]'); if(b) fin(b.dataset.c === '1'); });
     d.addEventListener('cancel', e => { e.preventDefault(); fin(false); });
@@ -2668,6 +2950,7 @@ $('#retours').addEventListener('click', async e => {
   else if(a === 'partager'){
     if(!lireRetours().length){ $('#r-msg').textContent = 'Rien à partager.'; return; }
     const s = texteRetours();
+    if(await partagerTexteNatif(s, 'Retours Mon quotidien')) return;
     if(navigator.share){ try{ await navigator.share({title:'Retours Mon quotidien', text:s}); return; }catch(err){ if(err && err.name === 'AbortError') return; } }
     $('#r-msg').textContent = (await copierTexte(s)) ? 'Partage indisponible : texte copié à la place.' : 'Partage indisponible.';
   }

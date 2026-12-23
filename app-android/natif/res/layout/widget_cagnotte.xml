@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:paddingStart="16dp" android:paddingEnd="10dp" android:paddingTop="8dp" android:paddingBottom="8dp"
+    android:background="@drawable/w_fond">
+    <LinearLayout android:id="@+id/wc_corps" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:orientation="vertical" android:gravity="center_vertical">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="💰 Cagnotte" android:textSize="12sp" android:textStyle="bold" android:textColor="#7CC992" />
+        <TextView android:id="@+id/wc_montant" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" android:textSize="24sp" android:textStyle="bold" android:textColor="#E7EBF1" android:maxLines="1" android:autoSizeTextType="uniform" />
+        <TextView android:id="@+id/wc_sous" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textSize="11sp" android:textColor="#98A1B1" android:maxLines="1" />
+    </LinearLayout>
+    <TextView android:id="@+id/wc_moins" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="6dp" android:gravity="center" android:text="−" android:textSize="24sp" android:textColor="#E58A84" android:background="@drawable/w_btn" />
+    <TextView android:id="@+id/wc_plus" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="8dp" android:gravity="center" android:text="+" android:textSize="24sp" android:textColor="#7CC992" android:background="@drawable/w_btn" />
+</LinearLayout>

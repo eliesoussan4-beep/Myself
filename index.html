@@ -1760,7 +1760,7 @@ async function rafraichirAccueil(){
     }));
   } finally{
     enCours = false;
-    if(aRefaire){ aRefaire = false; planifierAccueil(50); }
+    if(aRefaire){ aRefaire = false; planifierAccueil(50); }    planifierWidgets();
   }
 }
 // Cocher une tâche depuis l'accueil : c'est l'Organisation elle-même qui le fait (mêmes règles, même enregistrement)
@@ -3044,6 +3044,39 @@ construireBarre();
   if(demande && APPS.some(a => a.id === demande)){ params.delete('app'); const q = params.toString(); montrer(demande, {query:q ? '?' + q : ''}); }
   else { montrer('accueil'); if(h){ try{ history.replaceState(null, '', location.pathname); }catch(e){} } }   // on rouvre l'app : toujours sur l'Accueil (pas sur le dernier onglet)
 }
+/* ---------- Widgets de l'écran d'accueil Android (app « Mon quotidien » seulement) ----------
+   La page envoie au téléphone : la cagnotte (texte prêt à afficher) et le nombre de choses prévues par jour.
+   Quand on touche un widget, Android rouvre l'app et WidgetPont nous dit quoi faire. */
+function planifierWidgets(ms = 1500){ if(!capNatif()) return; clearTimeout(planifierWidgets.t); planifierWidgets.t = setTimeout(majWidgets, ms); }
+async function majWidgets(){
+  const P = plugCap('WidgetPont'); if(!P || typeof P.maj !== 'function') return;
+  const envoi = {};
+  try{
+    const t = await lireThunes();
+    envoi.cagnotte = JSON.stringify(t ? {montant:eurT(t.cagnotte), neg:t.cagnotte < 0, sous:typeof t.parJour === 'number' && isFinite(t.parJour) ? 'soit ' + eurT(t.parJour) + ' par jour' : 'Touche − ou + pour noter'}
+      : {montant:'—', neg:false, sous:'Ouvre Thunes pour commencer'});
+  }catch(e){ console.warn('widget cagnotte', e); }
+  try{
+    await chargerMois();
+    const jours = {}, x = new Date(); x.setDate(1); x.setMonth(x.getMonth() - 1);
+    const fin = new Date(); fin.setMonth(fin.getMonth() + 4, 0);
+    for(; x <= fin; x.setDate(x.getDate() + 1)){ const d = iso(x), n = elementsDu(d).filter(e => !e.__rattrape).length; if(n) jours[d] = n; }
+    envoi.agenda = JSON.stringify({jours});
+  }catch(e){ console.warn('widget agenda', e); }
+  try{ await P.maj(envoi); }catch(e){ console.warn('widgets', e); }
+}
+(() => {
+  const P = plugCap('WidgetPont'); if(!P || typeof P.addListener !== 'function') return;
+  // On attend un peu : au retour dans l'app, l'accueil se remet d'abord en place, puis on fait l'action du widget
+  P.addListener('action', a => setTimeout(() => {
+    const act = a && a.action;
+    if(act === 'ajouter'){ if(actif !== 'accueil') montrer('accueil'); superposer('organisation', {action:'ajouter', d:/^\d{4}-\d{2}-\d{2}$/.test(a.date || '') ? a.date : iso(new Date())}); }
+    else if(act === 'depense' || act === 'gain'){ if(actif !== 'accueil') montrer('accueil'); ouvrirMouvement(act === 'gain' ? 1 : -1); }
+    else if(act === 'thunes') montrer('thunes');
+  }, 600));
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') majWidgets(); });   // on quitte l'app : widgets à jour
+  planifierWidgets(4000);
+})();
 if(actif !== 'accueil') rafraichirAccueil();
 precharger();
 let cacheeA = 0;

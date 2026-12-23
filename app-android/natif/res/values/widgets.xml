@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w_agenda">Agenda</string>
+    <string name="w_agenda_desc">Le mois : touche un jour pour y ajouter quelque chose</string>
+    <string name="w_cagnotte">Cagnotte</string>
+    <string name="w_cagnotte_desc">Ta cagnotte, avec − et + pour noter une dépense ou une rentrée</string>
+</resources>

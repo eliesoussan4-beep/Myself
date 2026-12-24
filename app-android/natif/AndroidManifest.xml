@@ -33,6 +33,16 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+        <!-- La petite fenêtre − / + du widget Cagnotte (par-dessus l'écran d'accueil) -->
+        <activity
+            android:name=".MouvementActivity"
+            android:exported="false"
+            android:theme="@style/MqFenetre"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
+
         <!-- Widgets de l'écran d'accueil -->
         <receiver android:name=".WidgetAgenda" android:exported="true" android:label="@string/w_agenda">
             <intent-filter>

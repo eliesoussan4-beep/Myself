@@ -3,6 +3,8 @@ package fr.elie.monquotidien;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -15,10 +17,39 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "WidgetPont")
 public class WidgetPont extends Plugin {
     public static final String PREFS = "mq_widgets";
+    private static final Object VERROU = new Object();
+    private static WidgetPont actif = null;
 
     @Override
     public void load() {
+        actif = this;
         if (getActivity() != null) envoyer(getActivity().getIntent());
+    }
+
+    /** Un mouvement noté depuis le widget (fenêtre − / +) : mis de côté jusqu'à ce que la page le prenne. */
+    static void ajouterMouvement(Context ctx, JSONObject mv) {
+        synchronized (VERROU) {
+            SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            JSONArray l;
+            try { l = new JSONArray(p.getString("mouvements", "[]")); } catch (Exception e) { l = new JSONArray(); }
+            l.put(mv);
+            p.edit().putString("mouvements", l.toString()).commit();
+        }
+        WidgetPont w = actif;
+        if (w != null) w.notifyListeners("mouvements", new JSObject(), true);   // l'appli tourne en fond : elle le prend tout de suite
+    }
+
+    @PluginMethod
+    public void prendreMouvements(PluginCall call) {
+        String l;
+        synchronized (VERROU) {
+            SharedPreferences p = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            l = p.getString("mouvements", "[]");
+            p.edit().remove("mouvements").commit();
+        }
+        JSObject r = new JSObject();
+        r.put("liste", l);
+        call.resolve(r);
     }
 
     @Override

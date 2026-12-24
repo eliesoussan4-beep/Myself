@@ -4,4 +4,10 @@
     <string name="w_agenda_desc">Le mois : touche un jour pour y ajouter quelque chose</string>
     <string name="w_cagnotte">Cagnotte</string>
     <string name="w_cagnotte_desc">Ta cagnotte, avec − et + pour noter une dépense ou une rentrée</string>
+    <style name="MqFenetre" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:colorAccent">#8FB0E3</item>
+    </style>
 </resources>

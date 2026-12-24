@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="18dp" android:background="@drawable/w_fond">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/pm_titre" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Dépense" android:textSize="20sp" android:textStyle="bold" android:textColor="#E7EBF1" />
+        <TextView android:id="@+id/pm_fermer" android:layout_width="40dp" android:layout_height="40dp" android:gravity="center" android:text="✕" android:textSize="16sp" android:textColor="#98A1B1" android:background="@drawable/w_btn" />
+    </LinearLayout>
+    <EditText android:id="@+id/pm_montant" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="14dp"
+        android:background="@drawable/pm_champ" android:paddingStart="14dp" android:paddingEnd="14dp"
+        android:textSize="20sp" android:textStyle="bold" android:textColor="#E7EBF1" android:textColorHint="#6F7889" android:inputType="numberDecimal" android:imeOptions="actionNext" android:singleLine="true" />
+    <GridLayout android:id="@+id/pm_cats" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:columnCount="4" />
+    <HorizontalScrollView android:id="@+id/pm_recents_zone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:scrollbars="none">
+        <LinearLayout android:id="@+id/pm_recents" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" />
+    </HorizontalScrollView>
+    <EditText android:id="@+id/pm_libelle" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="10dp"
+        android:background="@drawable/pm_champ" android:paddingStart="14dp" android:paddingEnd="14dp"
+        android:textSize="15sp" android:textColor="#E7EBF1" android:textColorHint="#6F7889" android:inputType="textCapSentences" android:singleLine="true" />
+    <TextView android:id="@+id/pm_msg" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textSize="13sp" android:textColor="#E58A84" />
+    <TextView android:id="@+id/pm_ok" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="6dp" android:gravity="center"
+        android:text="Enregistrer" android:textSize="16sp" android:textStyle="bold" android:textColor="#0F1622" android:background="@drawable/pm_ok" />
+</LinearLayout>

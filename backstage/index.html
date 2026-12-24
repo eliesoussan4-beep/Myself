@@ -896,6 +896,40 @@
   .session-item .sres{font-weight:700;}
   .session-item .sres .ok{color:var(--s2);}
   .session-item .sres .no{color:var(--text-dim);}
+  /* Tests d'une scène */
+  .tst-re{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:12px;color:var(--text-dim);}
+  .tst-chip{border:1px dashed var(--s1);background:transparent;color:var(--text);border-radius:999px;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;}
+  .tst-liste{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+  .tst-liste:empty{display:none;}
+  .tst-l{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:8px;}
+  .tst-l.sans{border-color:var(--s1);}
+  .tst-mot{min-width:0;background:transparent;border:0;color:var(--text);font:inherit;font-size:14px;font-weight:700;padding:4px 2px;}
+  .tst-x{border:0;background:transparent;color:var(--text-dim);font-size:15px;padding:4px 6px;cursor:pointer;}
+  .tst-etats{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+  .tst-e{display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid var(--border);background:var(--surface);color:var(--text-dim);border-radius:10px;padding:6px 2px;font:inherit;font-size:16px;cursor:pointer;}
+  .tst-e small{font-size:10.5px;font-weight:700;}
+  .tst-e.on.ok{background:var(--s2);border-color:var(--s2);color:var(--on-s);}
+  .tst-e.on.flop{background:var(--s0);border-color:var(--s0);color:var(--on-s);}
+  .tst-e.on.travail{background:var(--s1);border-color:var(--s1);color:var(--on-s1);}
+  .tst-aj{display:flex;gap:8px;margin-top:10px;}
+  .tst-aj input{flex:1;min-width:0;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 10px;color:var(--text);font:inherit;font-size:13.5px;}
+  .tst-aj .save-btn{padding:9px 14px;white-space:nowrap;}
+  .tst-bilan{margin-top:8px;font-size:11.5px;color:var(--text-dim);}
+  .tst-bilan b{color:var(--s1);}
+  .tst-mini{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:11.5px;font-weight:600;color:var(--text-dim);}
+  .tst-hbtn{width:100%;display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-top:12px;color:var(--text);font:inherit;text-align:left;cursor:pointer;}
+  .tst-hbtn span{font-weight:700;font-size:14px;}
+  .tst-hbtn small{flex:1;text-align:right;color:var(--text-dim);font-size:12px;}
+  .tst-hbtn i{font-style:normal;color:var(--text-dim);}
+  #td-tests{display:flex;flex-direction:column;gap:8px;margin-top:8px;}
+  #td-tests[hidden]{display:none;}
+  .tst-h{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--s2);border-radius:12px;padding:10px 12px;}
+  .tst-h.flop{border-left-color:var(--s0);} .tst-h.travail{border-left-color:var(--s1);}
+  .tst-h-t{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;}
+  .tst-badge{font-size:11px;font-weight:700;border-radius:999px;padding:3px 8px;background:var(--surface-2);}
+  .tst-badge.travail{background:var(--s1);color:var(--on-s1);}
+  .tst-h-l{display:flex;gap:6px;font-size:12px;color:var(--text-dim);margin-top:4px;}
+
 
   nav.bottom{
     position:fixed;
@@ -2085,6 +2119,9 @@
           </div>
           <svg id="text-progress-chart" viewBox="0 0 300 140" style="width:100%;height:140px;overflow:visible;"></svg>
         </div>
+
+        <button type="button" class="tst-hbtn" id="td-tests-btn" onclick="basculerHistoTests()" aria-expanded="false"></button>
+        <div id="td-tests" hidden></div>
 
         <div class="section-label">Historique des sessions</div>
         <div id="sessions-list"></div>
@@ -3782,7 +3819,39 @@ function resetForm(){
   updateLiveScore();
 }
 
-function populateSceneTextsList(){
+/* ---------- Tests d'une scène : un mot-clé par test + Marché / Flop / À retravailler ----------
+   Seuls « Marché » (réussi) et « Flop » (raté) comptent dans les calculs (testé = marché + flop, validé = marché).
+   « À retravailler » n'a pas d'état : ça ne compte pas, mais on le repropose la fois suivante. */
+const ETATS_TEST = {ok:{e:'✅', l:'Marché'}, flop:{e:'💥', l:'Flop'}, travail:{e:'🔧', l:'À retravailler'}};
+const cleMot = m => String(m || '').trim().toLowerCase();
+function comptesTests(tests){
+  const t = (tests || []).filter(x => x.etat === 'ok' || x.etat === 'flop');
+  return {tested:t.length, validated:t.filter(x => x.etat === 'ok').length};
+}
+// Pour chaque mot-clé d'un texte : son histoire (du plus ancien au plus récent) et son dernier état
+function histoireTests(text){
+  const m = new Map();
+  (text && text.sessions || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.id || 0) - (b.id || 0)).forEach(se => {
+    (se.tests || []).forEach(x => {
+      const k = cleMot(x.mot); if(!k) return;
+      if(!m.has(k)) m.set(k, {mot:x.mot, essais:[]});
+      const h = m.get(k); h.mot = x.mot; h.essais.push({date:se.date, plateau:se.plateau || '', etat:x.etat});
+    });
+  });
+  m.forEach(h => { h.dernier = h.essais[h.essais.length - 1].etat; });
+  return m;
+}
+function aRetester(textId){
+  const t = loadTexts().find(x => x.id === textId);
+  return [...histoireTests(t).values()].filter(h => h.dernier === 'travail').map(h => h.mot);
+}
+function selTests(id){
+  if(!sceneTextSelections[id]) sceneTextSelections[id] = {tested:0, validated:0, tests:[]};
+  const sel = sceneTextSelections[id]; if(!Array.isArray(sel.tests)) sel.tests = [];
+  return sel;
+}
+function recompterSel(id){ const sel = selTests(id), c = comptesTests(sel.tests); sel.tested = c.tested; sel.validated = c.validated; }
+function populateSceneTextsList(focusId){
   const wrap = document.getElementById('scene-texts-list');
   const selectedIds = Object.keys(sceneTextSelections);
   if(!selectedIds.length){
@@ -3791,8 +3860,17 @@ function populateSceneTextsList(){
   }
   wrap.innerHTML = selectedIds.map(idStr=>{
     const id = parseInt(idStr, 10);
-    const sel = sceneTextSelections[id];
+    const sel = selTests(id);
     const name = getTextName(id);
+    const dejaLa = new Set(sel.tests.map(x => cleMot(x.mot)));
+    const proposes = aRetester(id).filter(m => !dejaLa.has(cleMot(m)));
+    const c = comptesTests(sel.tests);
+    const lignes = sel.tests.map((x, i) => `
+          <div class="tst-l${x.etat ? '' : ' sans'}">
+            <input class="tst-mot" value="${escapeHtml(x.mot)}" oninput="motTest(${id},${i},this.value)" aria-label="Mot-clé du test">
+            <button type="button" class="tst-x" onclick="retirerTest(${id},${i})" aria-label="Retirer ce test">✕</button>
+            <div class="tst-etats">${Object.entries(ETATS_TEST).map(([k, v]) => `<button type="button" class="tst-e ${k}${x.etat === k ? ' on' : ''}" onclick="etatTest(${id},${i},'${k}')" aria-pressed="${x.etat === k}" title="${v.l}">${v.e}<small>${v.l}</small></button>`).join('')}</div>
+          </div>`).join('');
     return `
       <div class="crit" style="padding:12px 14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -3801,20 +3879,32 @@ function populateSceneTextsList(){
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
           </button>
         </div>
-        <div style="display:flex;gap:10px;margin-top:10px;">
-          <div style="flex:1;">
-            <label style="font-size:10.5px;color:var(--text-dim);">Testé</label>
-            <input type="number" min="0" value="${sel.tested||''}" oninput="updateSceneTextVal(${id},'tested',this.value)" style="width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:7px 9px;color:var(--text);font-size:13px;margin-top:2px;">
-          </div>
-          <div style="flex:1;">
-            <label style="font-size:10.5px;color:var(--text-dim);">Réussi</label>
-            <input type="number" min="0" value="${sel.validated||''}" oninput="updateSceneTextVal(${id},'validated',this.value)" style="width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:7px 9px;color:var(--text);font-size:13px;margin-top:2px;">
-          </div>
+        ${proposes.length ? `<div class="tst-re"><span>🔧 À retester :</span>${proposes.map(m => `<button type="button" class="tst-chip" onclick="ajouterTest(${id}, this.dataset.m)" data-m="${escapeHtml(m)}">+ ${escapeHtml(m)}</button>`).join('')}</div>` : ''}
+        <div class="tst-liste">${lignes}</div>
+        <div class="tst-aj">
+          <input id="tst-in-${id}" placeholder="Mot-clé du test (ex. « métro »)" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();ajouterTest(${id}, this.value);}">
+          <button type="button" class="save-btn" onclick="ajouterTest(${id}, document.getElementById('tst-in-${id}').value)">+ Test</button>
         </div>
+        ${sel.tests.length ? `<div class="tst-bilan">${c.validated} réussi(s) sur ${c.tested} compté(s)${sel.tests.some(x => x.etat === 'travail') ? ' · les « à retravailler » ne comptent pas' : ''}${sel.tests.some(x => !x.etat) ? ' · <b>choisis un résultat pour chaque test</b>' : ''}</div>` : ''}
       </div>
     `;
   }).join('');
+  if(focusId != null){ const el = document.getElementById('tst-in-' + focusId); if(el) el.focus(); }
 }
+function ajouterTest(id, mot){
+  mot = String(mot || '').trim(); if(!mot) return;
+  const sel = selTests(id);
+  if(sel.tests.some(x => cleMot(x.mot) === cleMot(mot))){ showToast('Déjà dans la liste'); return; }
+  sel.tests.push({mot, etat:null});
+  recompterSel(id); populateSceneTextsList(id);
+}
+function motTest(id, i, v){ const sel = selTests(id); if(sel.tests[i]) sel.tests[i].mot = v; }
+function etatTest(id, i, etat){
+  const sel = selTests(id); if(!sel.tests[i]) return;
+  sel.tests[i].etat = sel.tests[i].etat === etat ? null : etat;
+  recompterSel(id); populateSceneTextsList();
+}
+function retirerTest(id, i){ const sel = selTests(id); sel.tests.splice(i, 1); recompterSel(id); populateSceneTextsList(); }
 
 function populateScenePicker(){
   const picker = document.getElementById('scene-text-picker');
@@ -3828,7 +3918,7 @@ function populateScenePicker(){
 function pickExistingSceneText(idStr){
   if(!idStr) return;
   const id = parseInt(idStr, 10);
-  sceneTextSelections[id] = {tested:0, validated:0};
+  sceneTextSelections[id] = {tested:0, validated:0, tests:[]};
   populateSceneTextsList();
   populateScenePicker();
 }
@@ -3855,7 +3945,7 @@ function addTextFromNotation(){
   list.push(newText);
   saveTexts(list);
   input.value = '';
-  sceneTextSelections[newText.id] = {tested:0, validated:0};
+  sceneTextSelections[newText.id] = {tested:0, validated:0, tests:[]};
   populateSceneTextsList();
   populateScenePicker();
 }
@@ -3907,12 +3997,16 @@ function saveScene(){
     const id = parseInt(idStr, 10);
     const sel = sceneTextSelections[id] || {};
     const idx = texts.findIndex(t=>t.id===id);
+    // Les tests sans résultat choisi sont gardés comme « à retravailler » (ils ne comptent pas, et reviendront)
+    const tests = (sel.tests || []).map(x => ({mot:String(x.mot || '').trim(), etat:x.etat || 'travail'})).filter(x => x.mot);
+    const c = tests.length ? comptesTests(tests) : {tested:sel.tested||0, validated:sel.validated||0};
     if(idx>=0){
       texts[idx].sessions.push({
         id: Date.now()+i,
         date,
-        tested: sel.tested||0,
-        validated: sel.validated||0,
+        tested: c.tested,
+        validated: c.validated,
+        ...(tests.length ? {tests} : {}),
         plateau: nom,
         plateauTime: selectedSessionTime || null
       });
@@ -6248,6 +6342,28 @@ function renderTextDetail(){
 
   renderTextProgressChart(t);
   renderSessionsList(t);
+  renderHistoTests(t);
+}
+// Historique des tests d'un texte, mot-clé par mot-clé (les « à retester » en premier)
+let histoTestsOuvert = false;
+function basculerHistoTests(){ histoTestsOuvert = !histoTestsOuvert; renderHistoTests(getCurrentText()); }
+function renderHistoTests(t){
+  const btn = document.getElementById('td-tests-btn'), box = document.getElementById('td-tests');
+  if(!btn || !box || !t) return;
+  const hs = [...histoireTests(t).values()];
+  const n = {ok:0, flop:0, travail:0}; hs.forEach(h => n[h.dernier] = (n[h.dernier] || 0) + 1);
+  btn.innerHTML = `<span>🧪 Historique des tests <b>${hs.length}</b></span><small>${hs.length ? `✅ ${n.ok} · 💥 ${n.flop} · 🔧 ${n.travail}` : 'aucun test noté'}</small><i aria-hidden="true">${histoTestsOuvert ? '▴' : '▾'}</i>`;
+  btn.setAttribute('aria-expanded', histoTestsOuvert);
+  box.hidden = !histoTestsOuvert;
+  if(!histoTestsOuvert) return;
+  if(!hs.length){ box.innerHTML = `<div class="empty">Quand tu notes une scène, ajoute tes tests avec un mot-clé : ils apparaîtront ici.</div>`; return; }
+  const rang = {travail:0, flop:1, ok:2};
+  hs.sort((a, b) => rang[a.dernier] - rang[b.dernier] || (b.essais[b.essais.length - 1].date || '').localeCompare(a.essais[a.essais.length - 1].date || ''));
+  box.innerHTML = hs.map(h => `
+    <div class="tst-h ${h.dernier}">
+      <div class="tst-h-t"><b>${escapeHtml(h.mot)}</b><span class="tst-badge ${h.dernier}">${ETATS_TEST[h.dernier].e} ${h.dernier === 'travail' ? 'À retester' : ETATS_TEST[h.dernier].l}</span></div>
+      ${h.essais.slice().reverse().map(e => `<div class="tst-h-l"><span>${ETATS_TEST[e.etat] ? ETATS_TEST[e.etat].e : ''}</span>${formatDate(e.date)}${e.plateau ? ' · ' + escapeHtml(e.plateau) : ''}</div>`).join('')}
+    </div>`).join('');
 }
 
 function renderTextProgressChart(t){
@@ -6366,7 +6482,7 @@ function renderSessionsList(t){
       : `<span class="ok">${s.validated||0} réussi(es)</span> / <span class="no">${s.tested||0} testé(es)</span>`;
     return `
     <div class="session-item">
-      <div class="sdate">${formatDate(s.date)}${label ? ' · '+label : ''}</div>
+      <div class="sdate">${formatDate(s.date)}${label ? ' · '+label : ''}${(s.tests || []).length ? `<div class="tst-mini">${s.tests.map(x => `<span class="${x.etat}">${(ETATS_TEST[x.etat] || {}).e || ''} ${escapeHtml(x.mot)}</span>`).join('')}</div>` : ''}</div>
       <div class="sres">${resHtml}</div>
       <button class="icon-trash-btn small" onclick="deleteSession(${s.id})" title="Supprimer">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>

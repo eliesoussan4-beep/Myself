@@ -3048,13 +3048,32 @@ construireBarre();
    La page envoie au téléphone : la cagnotte (texte prêt à afficher) et le nombre de choses prévues par jour.
    Quand on touche un widget, Android rouvre l'app et WidgetPont nous dit quoi faire. */
 function planifierWidgets(ms = 1500){ if(!capNatif()) return; clearTimeout(planifierWidgets.t); planifierWidgets.t = setTimeout(majWidgets, ms); }
+async function prendreMouvementsWidget(){
+  const P = plugCap('WidgetPont'); if(!P || typeof P.prendreMouvements !== 'function') return;
+  let l = [];
+  try{ const r = await P.prendreMouvements(); l = JSON.parse(r && r.liste || '[]'); }catch(e){ return; }
+  if(!Array.isArray(l) || !l.length) return;
+  const d = lireThunesData() || {charges:[], epargne:0, versements:{}, mouvements:[]};
+  const deja = new Set(d.mouvements.map(m => m.id));
+  l.forEach(m => { if(m && m.id && !deja.has(m.id) && typeof m.m === 'number' && isFinite(m.m)){ if(!m.c) delete m.c; d.mouvements.push(m); } });
+  try{ localStorage.setItem(CLE_THUNES, JSON.stringify(d)); }catch(e){ return; }
+  const f = frames.get('thunes'); if(f){ try{ f.contentWindow.location.reload(); }catch(e){} }   // Thunes déjà ouverte : elle relit tout
+  planifierAccueil(300);
+}
 async function majWidgets(){
   const P = plugCap('WidgetPont'); if(!P || typeof P.maj !== 'function') return;
   const envoi = {};
   try{
     const t = await lireThunes();
-    envoi.cagnotte = JSON.stringify(t ? {montant:eurT(t.cagnotte), neg:t.cagnotte < 0, sous:typeof t.parJour === 'number' && isFinite(t.parJour) ? 'soit ' + eurT(t.parJour) + ' par jour' : 'Touche − ou + pour noter'}
-      : {montant:'—', neg:false, sous:'Ouvre Thunes pour commencer'});
+    // Pour la petite fenêtre − / + du widget : les catégories, la devise du voyage en cours et les dernières rentrées
+    const d = lireThunesData(), vd = deviseActive();
+    let cats = d && Array.isArray(d.categories) ? d.categories : null;
+    if(!cats){ try{ const w = await attendreApp('thunes', w => !!w.quotidienThunes); cats = w ? w.quotidienThunes.categories() : []; }catch(e){ cats = []; } }
+    const extra = {cats:(cats || []).map(c => ({id:c.id, emoji:c.emoji, nom:c.nom})),
+      recents:d ? [...new Set(d.mouvements.filter(m => m.m > 0 && m.l).slice(-40).reverse().map(m => m.l))].slice(0, 6) : [],
+      dev:vd ? {devise:vd.devise, taux:vd.taux} : null};
+    envoi.cagnotte = JSON.stringify(t ? {montant:eurT(t.cagnotte), valeur:t.cagnotte, neg:t.cagnotte < 0, sous:typeof t.parJour === 'number' && isFinite(t.parJour) ? 'soit ' + eurT(t.parJour) + ' par jour' : 'Touche − ou + pour noter', ...extra}
+      : {montant:'—', neg:false, sous:'Ouvre Thunes pour commencer', ...extra});
   }catch(e){ console.warn('widget cagnotte', e); }
   try{
     await chargerMois();
@@ -3074,7 +3093,10 @@ async function majWidgets(){
     else if(act === 'depense' || act === 'gain'){ if(actif !== 'accueil') montrer('accueil'); ouvrirMouvement(act === 'gain' ? 1 : -1); }
     else if(act === 'thunes') montrer('thunes');
   }, 600));
-  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') majWidgets(); });   // on quitte l'app : widgets à jour
+  // Les dépenses / rentrées notées avec la petite fenêtre du widget : on les ajoute à Thunes
+  P.addListener('mouvements', () => prendreMouvementsWidget());
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') majWidgets(); else prendreMouvementsWidget(); });   // on quitte l'app : widgets à jour
+  prendreMouvementsWidget();
   planifierWidgets(4000);
 })();
 if(actif !== 'accueil') rafraichirAccueil();

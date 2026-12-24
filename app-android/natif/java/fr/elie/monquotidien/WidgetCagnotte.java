@@ -31,6 +31,14 @@ public class WidgetCagnotte extends AppWidgetProvider {
         return PendingIntent.getActivity(ctx, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
+    /** − / + : la petite fenêtre par-dessus l'écran d'accueil (sans ouvrir l'appli). */
+    static PendingIntent fenetre(Context ctx, int signe, int code) {
+        Intent i = new Intent(ctx, MouvementActivity.class);
+        i.putExtra("signe", signe);
+        i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
+        return PendingIntent.getActivity(ctx, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
     static void dessiner(Context ctx, AppWidgetManager m, int id) {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_cagnotte);
         String montant = "—", sous = "Ouvre Mon quotidien";
@@ -44,8 +52,8 @@ public class WidgetCagnotte extends AppWidgetProvider {
         v.setTextViewText(R.id.wc_montant, montant);
         v.setTextColor(R.id.wc_montant, neg ? 0xFFE58A84 : 0xFFE7EBF1);
         v.setTextViewText(R.id.wc_sous, sous);
-        v.setOnClickPendingIntent(R.id.wc_moins, ouvrir(ctx, "depense", null, 9001));
-        v.setOnClickPendingIntent(R.id.wc_plus, ouvrir(ctx, "gain", null, 9002));
+        v.setOnClickPendingIntent(R.id.wc_moins, fenetre(ctx, -1, 9001));
+        v.setOnClickPendingIntent(R.id.wc_plus, fenetre(ctx, 1, 9002));
         v.setOnClickPendingIntent(R.id.wc_corps, ouvrir(ctx, "thunes", null, 9003));
         m.updateAppWidget(id, v);
     }

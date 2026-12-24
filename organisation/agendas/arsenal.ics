@@ -588,40 +588,6 @@ LAST-MODIFIED:20261222T004342Z
 DTSTAMP:20261222T004342Z
 LOCATION:Emirates Stadium\, London
 X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
-DTSTART:20270102T150000Z
-DTEND:20270102T170000Z
-SUMMARY:Arsenal vs Ipswich Town (H)
-TRANSP:TRANSPARENT
-SEQUENCE:0
-UID:6a3507b354aa884cc83aa4b5
-PRIORITY:5
-X-MICROSOFT-CDO-IMPORTANCE:1
-CLASS:PUBLIC
-DESCRIPTION:Premier League | Matchweek 19 | Join us for analysis and live c
- ommentary in The Breakdown Live on the Arsenal App and Arsenal.com | Join I
- n #ARSIPS\n\nShop Arsenal Direct\nhttps://ecal.ai/f/2gRMkg/3NsBs\n\nJoin Me
- mbership\nhttps://ecal.ai/f/2gRMkv/3NsBs\n\nDownload the Arsenal App\nhttps
- ://ecal.ai/f/2gRMkF/3NsBs\n\nLatest Videos\nhttps://ecal.ai/f/2gRMkT/3NsBs\
- n\nLatest News\nhttps://ecal.ai/f/2gRMl9/3NsBs\n\nFacebook\nhttps://ecal.ai
- /f/2gRMlr/3NsBs\n\nX\nhttps://ecal.ai/f/2gRMlD/3NsBs\n\nInstagram\nhttps://
- ecal.ai/f/2gRMlT/3NsBs\n\nTikTok\nhttps://ecal.ai/f/2gRMm5/3NsBs\n\nManage 
- my ECAL\nhttps://ecal.ai/f/2gRMmM/3NsBs\n\n
-BEGIN:VALARM
-TRIGGER:-P2DT
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-PT15M
-ACTION:DISPLAY
-DESCRIPTION:Reminder
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-LAST-MODIFIED:20261222T004342Z
-DTSTAMP:20261222T004342Z
-LOCATION:Emirates Stadium\, London
-X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
 DTSTART:20270123T173000Z
 DTEND:20270123T193000Z
 SUMMARY:Arsenal vs Newcastle United (H)
@@ -954,6 +920,42 @@ DESCRIPTION:Premier League | Matchweek 18 | Watch live on TalkSport\, UK -
  al.ai/f/2gRMj1/3NsBs\n\nInstagram\nhttps://ecal.ai/f/2gRMjg/3NsBs\n\nTikTok
  \nhttps://ecal.ai/f/2gRMjx/3NsBs\n\nManage my ECAL\nhttps://ecal.ai/f/2gRMk
  6/3NsBs\n\n
+X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
+BEGIN:VALARM
+TRIGGER:-P2DT
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+LAST-MODIFIED:00010101T000000Z
+DTSTAMP:00010101T000000Z
+LOCATION:Emirates Stadium\, London
+X-ECAL-SCHEDULE:
+DTSTART:20270102T150000Z
+DTEND:20270102T170000Z
+SUMMARY:Arsenal vs Ipswich Town (H)
+TRANSP:TRANSPARENT
+SEQUENCE:0
+UID:6a3507b354aa884cc83aa4b5
+PRIORITY:5
+X-MICROSOFT-CDO-IMPORTANCE:1
+CLASS:PUBLIC
+DESCRIPTION:Premier League | Matchweek 19 | Listen live on BBC Radio 5 Live
+ . Join us for analysis and live commentary in The Breakdown Live on the Ars
+ enal App and Arsenal.com | Join In #ARSIPS\n\nShop Arsenal Direct\nhttps://
+ ecal.ai/f/2gRMkg/3NsBs\n\nJoin Membership\nhttps://ecal.ai/f/2gRMkv/3NsBs\n
+ \nDownload the Arsenal App\nhttps://ecal.ai/f/2gRMkF/3NsBs\n\nLatest Videos
+ \nhttps://ecal.ai/f/2gRMkT/3NsBs\n\nLatest News\nhttps://ecal.ai/f/2gRMl9/3
+ NsBs\n\nFacebook\nhttps://ecal.ai/f/2gRMlr/3NsBs\n\nX\nhttps://ecal.ai/f/2g
+ RMlD/3NsBs\n\nInstagram\nhttps://ecal.ai/f/2gRMlT/3NsBs\n\nTikTok\nhttps://
+ ecal.ai/f/2gRMm5/3NsBs\n\nManage my ECAL\nhttps://ecal.ai/f/2gRMmM/3NsBs\n\
+ n
 X-ECAL-SCHEDULE:57d81f202f30c6e0683fb612
 BEGIN:VALARM
 TRIGGER:-P2DT

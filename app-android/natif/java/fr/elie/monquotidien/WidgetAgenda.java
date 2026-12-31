@@ -128,17 +128,18 @@ public class WidgetAgenda extends AppWidgetProvider {
             for (int i = 0; l != null && i < l.length() && mis < 3; i++) {   // la page les envoie déjà triés (priorité, heure)
                 JSONObject x = l.optJSONObject(i);
                 if (x == null || x.optInt("f", 0) == 1) continue;
+                if (mis > 0) { int e0 = t.length(); t.append("\u2009"); t.setSpan(new RelativeSizeSpan(0.6f), e0, e0 + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); }   // petit espace entre deux marques
                 int a = t.length();
                 boolean ev = x.optInt("e", 0) == 1;
                 t.append(ev ? "●" : "■");
                 t.setSpan(new ForegroundColorSpan(couleur(x.optString("c"), DIM)), a, a + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                t.setSpan(new RelativeSizeSpan(ev ? 0.72f : 0.6f), a, a + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                t.setSpan(new RelativeSizeSpan(ev ? 1.25f : 1.0f), a, a + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);   // assez gros pour se voir d'un coup d'œil
                 mis++;
             }
             if (l == null && jours.optInt(d, 0) > 0) {   // ancien format (avant la mise à jour de la page) : un point gris
                 int a = t.length(); t.append("●");
                 t.setSpan(new ForegroundColorSpan(DIM), a, a + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                t.setSpan(new RelativeSizeSpan(0.72f), a, a + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                t.setSpan(new RelativeSizeSpan(1.25f), a, a + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
             if (t.length() == s0) t.append(" ");
             v.setTextViewText(idc, t);

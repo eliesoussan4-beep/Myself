@@ -23,7 +23,57 @@ public class WidgetPont extends Plugin {
     @Override
     public void load() {
         actif = this;
+        MajFond.planifier(getContext());
         if (getActivity() != null) envoyer(getActivity().getIntent());
+    }
+
+    /** Ranger les données envoyées par la page (l'appli ou la mise à jour en fond) et redessiner les widgets. */
+    static void enregistrer(Context ctx, String cagnotte, String agenda, String notion) {
+        SharedPreferences.Editor e = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
+        if (cagnotte != null) e.putString("cagnotte", cagnotte);
+        if (agenda != null) e.putString("agenda", agenda);
+        if (notion != null) e.putString("notion", notion);
+        e.apply();
+        WidgetAgenda.toutMettreAJour(ctx);
+        WidgetCagnotte.toutMettreAJour(ctx);
+        WidgetBande.toutMettreAJour(ctx);
+    }
+
+    /** Une tâche cochée ou décochée dans la fenêtre du jour : mise de côté jusqu'à ce que la page la prenne. */
+    static void ajouterCoche(Context ctx, JSONObject c) {
+        synchronized (VERROU) {
+            SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            JSONArray l;
+            try { l = new JSONArray(p.getString("coches", "[]")); } catch (Exception e) { l = new JSONArray(); }
+            l.put(c);
+            p.edit().putString("coches", l.toString()).commit();
+        }
+        signaler("coches", null);
+    }
+
+    static String prendreCoches(Context ctx) {
+        synchronized (VERROU) {
+            SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            String l = p.getString("coches", "[]");
+            p.edit().remove("coches").commit();
+            return l;
+        }
+    }
+
+    /** Prévenir la page (si l'appli tourne) : « mouvements », « coches », « apps »… */
+    static void signaler(String evenement, JSObject donnees) {
+        WidgetPont w = actif;
+        if (w != null) w.notifyListeners(evenement, donnees != null ? donnees : new JSObject(), true);
+    }
+
+    /** Les mouvements notés depuis le widget, pris une seule fois (puis effacés). */
+    static String prendre(Context ctx) {
+        synchronized (VERROU) {
+            SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            String l = p.getString("mouvements", "[]");
+            p.edit().remove("mouvements").commit();
+            return l;
+        }
     }
 
     /** Un mouvement noté depuis le widget (fenêtre − / +) : mis de côté jusqu'à ce que la page le prenne. */
@@ -35,20 +85,20 @@ public class WidgetPont extends Plugin {
             l.put(mv);
             p.edit().putString("mouvements", l.toString()).commit();
         }
-        WidgetPont w = actif;
-        if (w != null) w.notifyListeners("mouvements", new JSObject(), true);   // l'appli tourne en fond : elle le prend tout de suite
+        signaler("mouvements", null);   // l'appli tourne en fond : elle le prend tout de suite
+    }
+
+    @PluginMethod
+    public void prendreCoches(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("liste", prendreCoches(getContext()));
+        call.resolve(r);
     }
 
     @PluginMethod
     public void prendreMouvements(PluginCall call) {
-        String l;
-        synchronized (VERROU) {
-            SharedPreferences p = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-            l = p.getString("mouvements", "[]");
-            p.edit().remove("mouvements").commit();
-        }
         JSObject r = new JSObject();
-        r.put("liste", l);
+        r.put("liste", prendre(getContext()));
         call.resolve(r);
     }
 
@@ -66,21 +116,17 @@ public class WidgetPont extends Plugin {
         o.put("action", a);
         String d = i.getStringExtra("mq_date");
         if (d != null) o.put("date", d);
+        String q = i.getStringExtra("mq_quoi");
+        if (q != null) o.put("quoi", q);
         i.removeExtra("mq_action");
         i.removeExtra("mq_date");
+        i.removeExtra("mq_quoi");
         notifyListeners("action", o, true);   // gardé jusqu'à ce que la page écoute (démarrage à froid)
     }
 
     @PluginMethod
     public void maj(PluginCall call) {
-        SharedPreferences.Editor e = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
-        String c = call.getString("cagnotte");
-        String a = call.getString("agenda");
-        if (c != null) e.putString("cagnotte", c);
-        if (a != null) e.putString("agenda", a);
-        e.apply();
-        WidgetAgenda.toutMettreAJour(getContext());
-        WidgetCagnotte.toutMettreAJour(getContext());
+        enregistrer(getContext(), call.getString("cagnotte"), call.getString("agenda"), call.getString("notion"));
         call.resolve();
     }
 }

@@ -13,9 +13,11 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.text.NumberFormat;
@@ -46,7 +48,7 @@ public class MouvementActivity extends Activity {
         setContentView(R.layout.popup_mouvement);
         Window w = getWindow();
         w.setLayout((int) (getResources().getDisplayMetrics().widthPixels * 0.92), ViewGroup.LayoutParams.WRAP_CONTENT);
-        w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 
         signe = getIntent().getIntExtra("signe", -1) < 0 ? -1 : 1;
         try { donnees = new JSONObject(getSharedPreferences(WidgetPont.PREFS, Context.MODE_PRIVATE).getString("cagnotte", "{}")); } catch (Exception e) { donnees = new JSONObject(); }
@@ -73,7 +75,7 @@ public class MouvementActivity extends Activity {
                 final TextView b = new TextView(this);
                 b.setText(c.optString("emoji") + "\n" + c.optString("nom"));
                 b.setGravity(Gravity.CENTER);
-                b.setTextColor(0xFFE7EBF1);
+                b.setTextColor(0xFF18202C);
                 b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
                 b.setMaxLines(2);
                 b.setPadding(dp(2), dp(8), dp(2), dp(8));
@@ -83,9 +85,10 @@ public class MouvementActivity extends Activity {
                 lp.setMargins(dp(3), dp(3), dp(3), dp(3));
                 b.setLayoutParams(lp);
                 b.setOnClickListener(v -> {
-                    if (categorieChoisie != null) categorieChoisie.setBackgroundResource(R.drawable.pm_cat);
+                    if (categorieChoisie != null) { categorieChoisie.setBackgroundResource(R.drawable.pm_cat); categorieChoisie.setTextColor(0xFF18202C); }
                     categorie = id; categorieChoisie = b;
                     b.setBackgroundResource(R.drawable.pm_cat_on);
+                    b.setTextColor(0xFFFFFFFF);
                     message.setText("");
                 });
                 grille.addView(b);
@@ -93,6 +96,7 @@ public class MouvementActivity extends Activity {
             if (grille.getChildCount() == 0) grille.setVisibility(View.GONE);
             findViewById(R.id.pm_recents_zone).setVisibility(View.GONE);
         } else {
+            findViewById(R.id.pm_liq_zone).setVisibility(View.GONE);
             grille.setVisibility(View.GONE);
             JSONArray r = donnees.optJSONArray("recents");
             for (int i = 0; r != null && i < r.length(); i++) {
@@ -100,7 +104,7 @@ public class MouvementActivity extends Activity {
                 if (l.isEmpty()) continue;
                 TextView p = new TextView(this);
                 p.setText(l);
-                p.setTextColor(0xFFE7EBF1);
+                p.setTextColor(0xFF18202C);
                 p.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
                 p.setPadding(dp(12), dp(7), dp(12), dp(7));
                 p.setBackgroundResource(R.drawable.pm_puce);
@@ -112,10 +116,21 @@ public class MouvementActivity extends Activity {
             }
             if (puces.getChildCount() == 0) findViewById(R.id.pm_recents_zone).setVisibility(View.GONE);
         }
+        // OK à côté du montant : range le clavier
+        findViewById(R.id.pm_clavier).setOnClickListener(v -> rangerClavier());
+        montant.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        montant.setOnEditorActionListener((v, id, ev) -> { if (id == EditorInfo.IME_ACTION_DONE) { rangerClavier(); return true; } return false; });
         TextView ok = findViewById(R.id.pm_ok);
         ok.setOnClickListener(v -> enregistrer());
         montant.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
         montant.requestFocus();
+    }
+
+    private void rangerClavier() {
+        InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        View f = getCurrentFocus();
+        if (imm != null) imm.hideSoftInputFromWindow((f != null ? f : montant).getWindowToken(), 0);
+        if (f != null) f.clearFocus();
     }
 
     static String formater(double eur, JSONObject dev) {
@@ -137,6 +152,7 @@ public class MouvementActivity extends Activity {
         double taux = dev != null ? dev.optDouble("taux", 0) : 0;
         double enEur = taux > 0 ? v / taux : v;
         double m = signe * Math.round(enEur * 100) / 100.0;
+        boolean liquide = signe < 0 && ((Switch) findViewById(R.id.pm_liq)).isChecked();   // compte dans les stats, pas dans la cagnotte
         long t = System.currentTimeMillis();
         try {
             JSONObject mv = new JSONObject();
@@ -146,17 +162,18 @@ public class MouvementActivity extends Activity {
             mv.put("l", libelle.getText().toString().trim());
             mv.put("t", t);
             if (signe < 0 && categorie != null) mv.put("c", categorie);
+            if (liquide) mv.put("liq", true);
             if (taux > 0) { JSONObject d = new JSONObject(); d.put("c", dev.optString("devise")); d.put("v", Math.round(v * 100) / 100.0); mv.put("dev", d); }
             WidgetPont.ajouterMouvement(this, mv);
 
             // Le widget change tout de suite (le calcul exact sera refait par l'appli à sa prochaine ouverture)
-            if (donnees.has("valeur")) {
+            if (donnees.has("valeur") && !liquide) {
                 double nv = donnees.optDouble("valeur", 0) + m;
                 donnees.put("valeur", nv);
                 donnees.put("montant", formater(nv, dev));
                 donnees.put("neg", nv < 0);
             }
-            String fait = (signe < 0 ? "− " : "+ ") + formater(enEur, dev);
+            String fait = (signe < 0 ? "− " : "+ ") + formater(enEur, dev) + (liquide ? " en liquide" : "");
             donnees.put("sous", fait + " noté ✓");
             getSharedPreferences(WidgetPont.PREFS, Context.MODE_PRIVATE).edit().putString("cagnotte", donnees.toString()).apply();
             WidgetCagnotte.toutMettreAJour(this);

@@ -3906,7 +3906,12 @@ window.quotidienAjouterItem = (listId, name) => { name = String(name || '').trim
 window.quotidienSuperpose = p => {
   if (!p || !['ajouter', 'tache', 'listes', 'liste-ajout', 'nouvelle-liste'].includes(p.action)) return false;
   window.__superpose = true; document.documentElement.classList.add('qd-superpose');
-  if (p.action === 'ajouter') openDayAdd(p.d || today());
+  if (p.action === 'ajouter') {
+    openDayAdd(p.d || today());
+    // Depuis la fenêtre du jour du widget : aller directement à « Tâche » ou « Événement »
+    const qa = {tache: 'new-task', evenement: 'new-event', plateau: 'new-plateau'}[p.quoi];
+    if (qa) { const b = document.querySelector(`[data-a="${qa}"]`); if (b) b.click(); }
+  }
   else if (p.action === 'listes') { if (p.id) U.openLists.add(p.id); openSheet({ render: renderLists, label: 'Listes' }); }
   else if (p.action === 'liste-ajout') openListQuick(p.id);
   else if (p.action === 'nouvelle-liste') openGroupForm('lists');

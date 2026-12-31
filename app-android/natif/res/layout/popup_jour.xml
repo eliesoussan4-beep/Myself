@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="18dp" android:background="@drawable/pm_fenetre">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/pj_titre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="20sp" android:textStyle="bold" android:textColor="#18202C" />
+            <TextView android:id="@+id/pj_sous" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="#5E6878" />
+        </LinearLayout>
+        <TextView android:id="@+id/pj_fermer" android:layout_width="38dp" android:layout_height="38dp" android:gravity="center" android:text="✕" android:textSize="15sp" android:textColor="#5E6878" android:background="@drawable/w_btn" />
+    </LinearLayout>
+    <ScrollView android:id="@+id/pj_defile" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:scrollbars="none">
+        <LinearLayout android:id="@+id/pj_liste" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+    </ScrollView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal" android:gravity="center_vertical|end">
+        <TextView android:id="@+id/pj_tache" android:layout_width="wrap_content" android:layout_height="36dp" android:gravity="center" android:paddingStart="13dp" android:paddingEnd="13dp" android:text="Tâche" android:textSize="13sp" android:textStyle="bold" android:textColor="#18202C" android:background="@drawable/pm_puce" />
+        <TextView android:id="@+id/pj_evenement" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginStart="6dp" android:gravity="center" android:paddingStart="13dp" android:paddingEnd="13dp" android:text="Événement" android:textSize="13sp" android:textStyle="bold" android:textColor="#18202C" android:background="@drawable/pm_puce" />
+        <TextView android:id="@+id/pj_plateau" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginStart="6dp" android:gravity="center" android:paddingStart="13dp" android:paddingEnd="13dp" android:text="Plateau" android:textSize="13sp" android:textStyle="bold" android:textColor="#18202C" android:background="@drawable/pm_puce" />
+        <TextView android:id="@+id/pj_plus" android:layout_width="54dp" android:layout_height="54dp" android:layout_marginStart="8dp" android:gravity="center" android:text="+" android:textSize="28sp" android:textColor="#FFFFFF" android:background="@drawable/pj_rond" android:elevation="4dp" />
+    </LinearLayout>
+</LinearLayout>

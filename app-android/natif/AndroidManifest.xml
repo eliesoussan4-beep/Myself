@@ -41,7 +41,32 @@
             android:taskAffinity=""
             android:excludeFromRecents="true"
             android:noHistory="true"
-            android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
+            android:windowSoftInputMode="stateVisible|adjustResize" />
+
+        <!-- La petite fenêtre du jour (toucher un jour du widget Agenda) -->
+        <activity
+            android:name=".JourActivity"
+            android:exported="false"
+            android:theme="@style/MqFenetre"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:noHistory="true" />
+
+        <!-- « + Plateau » et « Noter » de la bande : la vraie page Backstage, par-dessus l'écran d'accueil -->
+        <activity
+            android:name=".FenetreActivity"
+            android:exported="false"
+            android:theme="@style/MqPleinEcran"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Mise à jour des widgets en arrière-plan -->
+        <service
+            android:name=".MajFond"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!-- Widgets de l'écran d'accueil -->
         <receiver android:name=".WidgetAgenda" android:exported="true" android:label="@string/w_agenda">
@@ -56,9 +81,16 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_cagnotte_info" />
         </receiver>
+        <receiver android:name=".WidgetBande" android:exported="true" android:label="@string/w_bande">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_bande_info" />
+        </receiver>
     </application>
 
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 </manifest>

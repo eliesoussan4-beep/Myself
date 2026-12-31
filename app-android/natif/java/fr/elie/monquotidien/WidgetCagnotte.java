@@ -9,12 +9,18 @@ import android.content.Intent;
 import android.widget.RemoteViews;
 import org.json.JSONObject;
 
-/** Widget « Cagnotte » : le montant, et − / + pour noter une dépense ou une rentrée. */
+/** Widget « Cagnotte » (Bento Sauge) : + à gauche, le montant au centre, − à droite. */
 public class WidgetCagnotte extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager m, int[] ids) {
         for (int id : ids) dessiner(ctx, m, id);
+        MajFond.planifier(ctx);
+    }
+
+    @Override
+    public void onEnabled(Context ctx) {
+        MajFond.planifier(ctx);
     }
 
     static void toutMettreAJour(Context ctx) {
@@ -41,20 +47,18 @@ public class WidgetCagnotte extends AppWidgetProvider {
 
     static void dessiner(Context ctx, AppWidgetManager m, int id) {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_cagnotte);
-        String montant = "—", sous = "Ouvre Mon quotidien";
+        String montant = "—";
         boolean neg = false;
         try {
             JSONObject o = new JSONObject(ctx.getSharedPreferences(WidgetPont.PREFS, Context.MODE_PRIVATE).getString("cagnotte", "{}"));
             montant = o.optString("montant", montant);
-            sous = o.optString("sous", sous);
             neg = o.optBoolean("neg", false);
         } catch (Exception e) { /* rien encore */ }
         v.setTextViewText(R.id.wc_montant, montant);
-        v.setTextColor(R.id.wc_montant, neg ? 0xFFE58A84 : 0xFFE7EBF1);
-        v.setTextViewText(R.id.wc_sous, sous);
-        v.setOnClickPendingIntent(R.id.wc_moins, fenetre(ctx, -1, 9001));
+        v.setTextColor(R.id.wc_montant, neg ? 0xFFD93F44 : 0xFF18202C);
         v.setOnClickPendingIntent(R.id.wc_plus, fenetre(ctx, 1, 9002));
-        v.setOnClickPendingIntent(R.id.wc_corps, ouvrir(ctx, "thunes", null, 9003));
+        v.setOnClickPendingIntent(R.id.wc_moins, fenetre(ctx, -1, 9001));
+        v.setOnClickPendingIntent(R.id.wc_montant, ouvrir(ctx, "thunes", null, 9003));
         m.updateAppWidget(id, v);
     }
 }

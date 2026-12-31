@@ -7,22 +7,29 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.Typeface;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
+import android.text.style.StyleSpan;
 import android.view.View;
 import android.widget.RemoteViews;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Widget « Agenda » : le mois, un point par chose prévue, toucher un jour = ajouter quelque chose ce jour-là. */
+/** Widget « Agenda » (Bento Sauge) : chaque jour est une tuile ; sous le numéro, un rond par événement
+ *  et un carré par tâche, aux couleurs des catégories (scène et boulot d'abord, puis Arsenal, puis le reste).
+ *  Toucher un jour ouvre la petite fenêtre du jour (JourActivity). */
 public class WidgetAgenda extends AppWidgetProvider {
     static final String PREC = "fr.elie.monquotidien.AGENDA_PREC";
     static final String SUIV = "fr.elie.monquotidien.AGENDA_SUIV";
     static final String AUJ = "fr.elie.monquotidien.AGENDA_AUJ";
+    static final int TX = 0xFF18202C, DIM = 0xFF5E6878, ACC = 0xFF4F7A63;
     static final int[] CASES = {
         R.id.c0, R.id.c1, R.id.c2, R.id.c3, R.id.c4, R.id.c5, R.id.c6,
         R.id.c7, R.id.c8, R.id.c9, R.id.c10, R.id.c11, R.id.c12, R.id.c13,
@@ -36,6 +43,7 @@ public class WidgetAgenda extends AppWidgetProvider {
     @Override
     public void onUpdate(Context ctx, AppWidgetManager m, int[] ids) {
         for (int id : ids) dessiner(ctx, m, id);
+        MajFond.planifier(ctx);
     }
 
     @Override
@@ -61,11 +69,28 @@ public class WidgetAgenda extends AppWidgetProvider {
         return PendingIntent.getBroadcast(ctx, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
+    static PendingIntent jour(Context ctx, String d, int code) {
+        Intent i = new Intent(ctx, JourActivity.class);
+        i.putExtra("mq_date", d);
+        i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
+        return PendingIntent.getActivity(ctx, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static JSONObject jours(Context ctx) {
+        try {
+            JSONObject o = new JSONObject(ctx.getSharedPreferences(WidgetPont.PREFS, Context.MODE_PRIVATE).getString("agenda", "{}")).optJSONObject("jours");
+            return o != null ? o : new JSONObject();
+        } catch (Exception e) { return new JSONObject(); }
+    }
+
+    static int couleur(String c, int defaut) {
+        try { return Color.parseColor(c); } catch (Exception e) { return defaut; }
+    }
+
     static void dessiner(Context ctx, AppWidgetManager m, int id) {
         SharedPreferences p = ctx.getSharedPreferences(WidgetPont.PREFS, Context.MODE_PRIVATE);
         int dec = p.getInt("agenda_decalage", 0);
-        JSONObject jours = new JSONObject();
-        try { jours = new JSONObject(p.getString("agenda", "{}")).optJSONObject("jours"); if (jours == null) jours = new JSONObject(); } catch (Exception e) { /* rien encore */ }
+        JSONObject jours = jours(ctx);
 
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_agenda);
         Calendar auj = Calendar.getInstance();
@@ -85,27 +110,41 @@ public class WidgetAgenda extends AppWidgetProvider {
         int lignes = (debut + nb + 6) / 7;
         for (int r = 0; r < 6; r++) v.setViewVisibility(LIGNES[r], r < lignes ? View.VISIBLE : View.GONE);
         for (int k = 0; k < 42; k++) {
-            int jour = k - debut + 1, idc = CASES[k];
-            if (jour < 1 || jour > nb) {
+            int jourN = k - debut + 1, idc = CASES[k];
+            if (jourN < 1 || jourN > nb) {
                 v.setTextViewText(idc, "");
                 v.setInt(idc, "setBackgroundResource", 0);
                 continue;
             }
-            String d = String.format(Locale.ROOT, "%04d-%02d-%02d", an, mois + 1, jour);
-            boolean estAuj = an == auj.get(Calendar.YEAR) && mois == auj.get(Calendar.MONTH) && jour == auj.get(Calendar.DAY_OF_MONTH);
+            String d = String.format(Locale.ROOT, "%04d-%02d-%02d", an, mois + 1, jourN);
+            boolean estAuj = an == auj.get(Calendar.YEAR) && mois == auj.get(Calendar.MONTH) && jourN == auj.get(Calendar.DAY_OF_MONTH);
             boolean we = (k % 7) >= 5;
-            int n = jours.optInt(d, 0);
-            SpannableStringBuilder t = new SpannableStringBuilder(String.valueOf(jour));
+            SpannableStringBuilder t = new SpannableStringBuilder(String.valueOf(jourN));
+            if (estAuj) t.setSpan(new StyleSpan(Typeface.BOLD), 0, t.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             t.append("\n");
-            String pts = n <= 0 ? " " : n == 1 ? "•" : n == 2 ? "••" : "•••";
             int s0 = t.length();
-            t.append(pts);
-            t.setSpan(new ForegroundColorSpan(estAuj ? 0xFF11151C : 0xFF8FB0E3), s0, t.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            t.setSpan(new RelativeSizeSpan(0.8f), s0, t.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            JSONArray l = jours.optJSONArray(d);
+            int mis = 0;
+            for (int i = 0; l != null && i < l.length() && mis < 3; i++) {   // la page les envoie déjà triés (priorité, heure)
+                JSONObject x = l.optJSONObject(i);
+                if (x == null || x.optInt("f", 0) == 1) continue;
+                int a = t.length();
+                boolean ev = x.optInt("e", 0) == 1;
+                t.append(ev ? "●" : "■");
+                t.setSpan(new ForegroundColorSpan(couleur(x.optString("c"), DIM)), a, a + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                t.setSpan(new RelativeSizeSpan(ev ? 0.72f : 0.6f), a, a + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                mis++;
+            }
+            if (l == null && jours.optInt(d, 0) > 0) {   // ancien format (avant la mise à jour de la page) : un point gris
+                int a = t.length(); t.append("●");
+                t.setSpan(new ForegroundColorSpan(DIM), a, a + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                t.setSpan(new RelativeSizeSpan(0.72f), a, a + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+            if (t.length() == s0) t.append(" ");
             v.setTextViewText(idc, t);
-            v.setTextColor(idc, estAuj ? 0xFF11151C : we ? 0xFF98A1B1 : 0xFFE7EBF1);
-            v.setInt(idc, "setBackgroundResource", estAuj ? R.drawable.w_auj : 0);
-            v.setOnClickPendingIntent(idc, WidgetCagnotte.ouvrir(ctx, "ajouter", d, 7000 + k));
+            v.setTextColor(idc, estAuj ? ACC : we ? DIM : TX);
+            v.setInt(idc, "setBackgroundResource", estAuj ? R.drawable.w_auj : R.drawable.w_tuile);
+            v.setOnClickPendingIntent(idc, jour(ctx, d, 7000 + k));
         }
         m.updateAppWidget(id, v);
     }

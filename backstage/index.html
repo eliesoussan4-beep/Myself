@@ -7080,6 +7080,24 @@ window.addEventListener('popstate', e => {
   if(v === 'home' && actif && actif.id === 'view-plateaux' && ouvert('plateaux-detail-view')){ closePlateauDetail(); try{ history.pushState({bs:'plateaux'}, ''); }catch(_){} return; }
   goto(v, true);
 });
+/* ---------- Fenêtre du widget Android (« bande ») : « + Plateau » ou « Noter » par-dessus l'écran d'accueil ----------
+   L'appli ouvre cette page seule (?fenetre=noter ou ?fenetre=plateau) avec window.MQFen : même affichage que par-dessus
+   l'accueil de Mon quotidien, aux couleurs des widgets (vert sauge, thème clair). Fermer = fermer la fenêtre. */
+(() => {
+  let quoi = null; try{ quoi = new URLSearchParams(location.search).get('fenetre'); }catch(e){}
+  if(!quoi || !window.MQFen || window.parent !== window) return;
+  const html = document.documentElement;
+  html.dataset.theme = 'light'; html.classList.add('fenetre-widget');
+  const st = document.createElement('style');
+  st.textContent = `html.fenetre-widget{--accent:#4F7A63;--accent-dim:#7FA08C;--on-accent:#FFFFFF;--s2:#4F7A63}`;
+  document.head.appendChild(st);
+  // finSuperpose : appelé quand le volet ou la petite fenêtre se ferme
+  window.quotidien = {finSuperpose: () => { try{ window.MQFen.fermer(); }catch(e){} }};
+  setTimeout(() => {
+    const ok = window.quotidienSuperpose({action: quoi === 'plateau' ? 'ajouterPlateau' : 'noter'});
+    if(!ok) try{ window.MQFen.fermer(); }catch(e){}
+  }, 50);
+})();
 </script>
 </body>
 </html>

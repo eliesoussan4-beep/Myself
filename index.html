@@ -258,6 +258,14 @@ dialog.popup[open]{animation:popin .18s ease}
 :root[data-theme="dark"] .cag-c b.neg{color:#E58A84}
 .tm .champ input{font-size:18px}
 .tm-ch{display:flex;flex-wrap:wrap;gap:6px}
+.tm-liq{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--sunk);border-radius:12px;padding:10px 12px}
+.tm-liq span{display:flex;flex-direction:column;gap:2px}
+.tm-liq b{font-size:14px;color:var(--ink)}
+.tm-liq small{font-size:11.5px;color:var(--muted)}
+.tm-liq input{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;border-radius:99px;background:var(--line);position:relative;margin:0;cursor:pointer;transition:background .15s}
+.tm-liq input::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:99px;background:#fff;transition:transform .15s}
+.tm-liq input:checked{background:#4F7A63}
+.tm-liq input:checked::after{transform:translateX(18px)}
 .tm-cats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .tm-cat{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);background:var(--sunk);border-radius:12px;padding:8px 2px;color:var(--ink);min-width:0}
 .tm-cat span{font-size:22px;line-height:1}
@@ -746,6 +754,8 @@ dialog h2:focus{outline:none}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 'use strict';
+// Mise à jour des widgets en arrière-plan (Android) : lu avant que l'adresse soit nettoyée
+const FOND = (() => { try{ return new URLSearchParams(location.search).has('fond') && !!window.MQNatif; }catch(e){ return false; } })();
 const APPS = self.APPS || [];
 const VERSION = self.VERSION_QUOTIDIEN || 1;
 const ICONE_ACCUEIL = '<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1Z"/>';
@@ -1255,6 +1265,7 @@ async function ouvrirMouvement(signe){
       <label class="champ"><input id="tm-m" inputmode="decimal" placeholder="Montant (€)" autocomplete="off"></label>
       ${signe < 0 ? `<div class="tm-cats" id="tm-cats">${(cats || []).map(c => `<button type="button" class="tm-cat" data-tc="${esc(c.id)}"><span>${esc(c.emoji)}</span><small>${esc(c.nom)}</small></button>`).join('')}<button type="button" class="tm-cat nouv" data-tc-new><span>＋</span><small>Catégorie</small></button></div>
         <div class="tm-nc" id="tm-nc" hidden><input id="tm-ne" class="tm-ne" value="💸" maxlength="4" aria-label="Emoji"><input id="tm-nn" placeholder="Nom de la catégorie" autocomplete="off"><button type="button" class="btn" data-tc-cree>OK</button></div>
+        <label class="tm-liq"><span><b>💵 En liquide</b><small>Compte dans tes stats, sans toucher la cagnotte</small></span><input type="checkbox" id="tm-liq" role="switch"></label>
         <label class="champ"><input id="tm-l" placeholder="Préciser (si tu veux)" autocomplete="off"></label>`
       : `<label class="champ"><input id="tm-l" placeholder="D’où ça vient ? (cachet…)" autocomplete="off"></label>
         ${recents.length ? `<div class="tm-ch">${recents.map(l => `<button type="button" class="chip-d" data-tl="${esc(l)}">${esc(l)}</button>`).join('')}</div>` : ''}`}
@@ -1287,10 +1298,11 @@ $('#thunes-mvt').addEventListener('click', e => {
   if(signe < 0 && !tmCat){ $('#tm-msg').textContent = 'Choisis une catégorie.'; return; }
   const d = lireThunesData() || {charges:[], epargne:0, versements:{}, mouvements:[]};
   const vd = deviseActive(), enEur = vd ? v / vd.taux : v;
-  d.mouvements.push({id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), d:iso(new Date()), m:signe * Math.round(enEur * 100) / 100, l, t:Date.now(), ...(signe < 0 ? {c:tmCat} : {}), ...(vd ? {dev:{c:vd.devise, v:Math.round(v * 100) / 100}} : {})});
+  d.mouvements.push({id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), d:iso(new Date()), m:signe * Math.round(enEur * 100) / 100, l, t:Date.now(), ...(signe < 0 ? {c:tmCat} : {}), ...(signe < 0 && $('#tm-liq') && $('#tm-liq').checked ? {liq:true} : {}), ...(vd ? {dev:{c:vd.devise, v:Math.round(v * 100) / 100}} : {})});
   try{ localStorage.setItem(CLE_THUNES, JSON.stringify(d)); }catch(err){ $('#tm-msg').textContent = 'Impossible d’enregistrer.'; return; }
+  const liq = signe < 0 && $('#tm-liq') && $('#tm-liq').checked;
   const cat = signe < 0 && Array.isArray(d.categories) ? d.categories.find(c => c.id === tmCat) : null;
-  dlg.close(); toast(signe < 0 ? `− ${eurT(v)} · ${cat ? cat.emoji + ' ' + cat.nom : ''}${l ? ' · ' + l : ''}` : `+ ${eurT(v)}`); planifierAccueil(0);
+  dlg.close(); toast(signe < 0 ? `− ${eurT(v)} · ${cat ? cat.emoji + ' ' + cat.nom : ''}${l ? ' · ' + l : ''}${liq ? ' · en liquide' : ''}` : `+ ${eurT(v)}`); planifierAccueil(0);
 });
 
 /* ---------- Disponibilités : d'après les événements de l'Organisation et ce qu'ils occupent (matin, après-midi, soirée) ---------- */
@@ -3048,8 +3060,13 @@ construireBarre();
    La page envoie au téléphone : la cagnotte (texte prêt à afficher) et le nombre de choses prévues par jour.
    Quand on touche un widget, Android rouvre l'app et WidgetPont nous dit quoi faire. */
 function planifierWidgets(ms = 1500){ if(!capNatif()) return; clearTimeout(planifierWidgets.t); planifierWidgets.t = setTimeout(majWidgets, ms); }
+// Le pont vers les widgets : le plugin dans l'appli, ou window.MQNatif quand Android met à jour en arrière-plan (?fond=1)
+function pontWidgets(){
+  if(window.MQNatif) return {maj: async o => { window.MQNatif.maj(JSON.stringify(o)); }, prendreMouvements: async () => ({liste: window.MQNatif.prendreMouvements()}), prendreCoches: async () => ({liste: window.MQNatif.prendreCoches ? window.MQNatif.prendreCoches() : '[]'})};
+  return plugCap('WidgetPont');
+}
 async function prendreMouvementsWidget(){
-  const P = plugCap('WidgetPont'); if(!P || typeof P.prendreMouvements !== 'function') return;
+  const P = pontWidgets(); if(!P || typeof P.prendreMouvements !== 'function') return;
   let l = [];
   try{ const r = await P.prendreMouvements(); l = JSON.parse(r && r.liste || '[]'); }catch(e){ return; }
   if(!Array.isArray(l) || !l.length) return;
@@ -3060,8 +3077,38 @@ async function prendreMouvementsWidget(){
   const f = frames.get('thunes'); if(f){ try{ f.contentWindow.location.reload(); }catch(e){} }   // Thunes déjà ouverte : elle relit tout
   planifierAccueil(300);
 }
+// Tâches cochées / décochées dans la fenêtre du jour du widget : c'est l'Organisation qui coche (mêmes règles que partout)
+async function prendreCochesWidget(){
+  const P = pontWidgets(); if(!P || typeof P.prendreCoches !== 'function') return;
+  let l = [];
+  try{ const r = await P.prendreCoches(); l = JSON.parse(r && r.liste || '[]'); }catch(e){ return; }
+  if(!Array.isArray(l) || !l.length) return;
+  try{
+    await chargerMois();
+    const app = APPS.find(a => a.id === 'organisation'), f = creerFrame(app);
+    await f.charge;
+    let w = f.contentWindow;
+    for(let i = 0; i < 40 && !(w.quotidienPret && w.quotidienPret()); i++){ await pause(150); w = f.contentWindow; }
+    // la dernière demande pour chaque tâche et chaque jour gagne ; on ne coche que si l'état change
+    const vu = new Map(); l.forEach(c => { if(c && c.id && c.d) vu.set(c.id + '|' + c.d, c); });
+    for(const c of vu.values()){
+      const t = moisDonnees.tasks.find(x => x.id === c.id); if(!t) continue;
+      if(isDone(t, c.d) !== !!c.fait) w.toggleTask(c.id, c.d, !!c.late);
+    }
+  }catch(e){ console.warn('coches du widget', e); return; }
+  planifierAccueil(300);
+}
+// Couleurs des catégories (thème clair, comme le widget)
+const COUL_CAT = {forest:'#1E5E33', mint:'#237A5C', cyan:'#0E7480', indigo:'#3A41A8', plum:'#7D2E68', rose:'#B03A5B', red:'#B42D2D', orange:'#B25A12', amber:'#946200', olive:'#66611C', brown:'#6E4426', gray:'#5F6670', sky:'#146C93', lime:'#5A7A12', fuchsia:'#96309F', sand:'#8A6334', green:'#2F7A4A', pink:'#A83E6E', teal:'#1F7C78', yellow:'#8A6A0E', purple:'#6A4BC4', coral:'#B4532F', blue:'#2F4C78', slate:'#5F6670'};
+// Ordre d'affichage dans le widget : scène et boulot d'abord, puis Arsenal, puis le reste
+function prioCat(th){
+  if(!th) return 2;
+  const par = th.parentId && moisDonnees ? moisDonnees.themes.get(th.parentId) : null;
+  const n = (th.name || '') + ' ' + (par && par.name || '');
+  return /sc[eè]ne|stand.?up|plateau|boulot|travail|taf|job/i.test(n) ? 0 : /arsenal/i.test(n) ? 1 : 2;
+}
 async function majWidgets(){
-  const P = plugCap('WidgetPont'); if(!P || typeof P.maj !== 'function') return;
+  const P = pontWidgets(); if(!P || typeof P.maj !== 'function') return;
   const envoi = {};
   try{
     const t = await lireThunes();
@@ -3079,9 +3126,25 @@ async function majWidgets(){
     await chargerMois();
     const jours = {}, x = new Date(); x.setDate(1); x.setMonth(x.getMonth() - 1);
     const fin = new Date(); fin.setMonth(fin.getMonth() + 4, 0);
-    for(; x <= fin; x.setDate(x.getDate() + 1)){ const d = iso(x), n = elementsDu(d).filter(e => !e.__rattrape).length; if(n) jours[d] = n; }
+    for(; x <= fin; x.setDate(x.getDate() + 1)){
+      const d = iso(x);
+      // Chaque chose du jour : titre, heure, événement ou tâche, faite ou pas, couleur de sa catégorie, priorité
+      const l = elementsDu(d).filter(e => !e.__rattrape).map((e, i) => {
+        const th = moisDonnees.themes.get(e.themeId), ev = isEvent(e), haut = th && th.parentId ? moisDonnees.themes.get(th.parentId) || th : th;
+        const dr = e.__retard || d;   // une tâche en retard se coche sur son jour d'origine
+        return {t:e.title || '', h:e.time || '', e:ev ? 1 : 0, f:!ev && isDone(e, dr) ? 1 : 0, c:COUL_CAT[th && th.color || 'slate'] || COUL_CAT.slate,
+          n:haut ? haut.name || '' : 'Sans catégorie', nc:COUL_CAT[haut && haut.color || 'slate'] || COUL_CAT.slate, p:prioCat(th), id:e.id, dr, ...(e.__retard ? {late:1} : {}), i};
+      }).sort((a, b) => a.f - b.f || a.p - b.p || b.e - a.e || a.i - b.i).slice(0, 12).map(({i, ...r}) => r);
+      if(l.length) jours[d] = l;
+    }
     envoi.agenda = JSON.stringify({jours});
   }catch(e){ console.warn('widget agenda', e); }
+  try{
+    const w = await attendreApp('backstage', w => typeof w.quotidienNotion === 'function');
+    const tous = w ? w.quotidienNotion() : [], voulus = ['texte', 'vrac', 'sujet', 'note', 'impro'];
+    const liens = [...voulus.map(v => tous.find(x => sansAccent(x.nom).startsWith(v))).filter(Boolean), ...tous.filter(x => !voulus.some(v => sansAccent(x.nom).startsWith(v)))];
+    envoi.notion = JSON.stringify(liens.map(x => ({nom:x.nom, url:x.url})));
+  }catch(e){ console.warn('widget bande', e); }
   try{ await P.maj(envoi); }catch(e){ console.warn('widgets', e); }
 }
 (() => {
@@ -3089,18 +3152,34 @@ async function majWidgets(){
   // On attend un peu : au retour dans l'app, l'accueil se remet d'abord en place, puis on fait l'action du widget
   P.addListener('action', a => setTimeout(() => {
     const act = a && a.action;
-    if(act === 'ajouter'){ if(actif !== 'accueil') montrer('accueil'); superposer('organisation', {action:'ajouter', d:/^\d{4}-\d{2}-\d{2}$/.test(a.date || '') ? a.date : iso(new Date())}); }
+    if(act === 'ajouter'){ if(actif !== 'accueil') montrer('accueil'); superposer('organisation', {action:'ajouter', d:/^\d{4}-\d{2}-\d{2}$/.test(a.date || '') ? a.date : iso(new Date()), quoi:['tache', 'evenement', 'plateau'].includes(a.quoi) ? a.quoi : null}); }
     else if(act === 'depense' || act === 'gain'){ if(actif !== 'accueil') montrer('accueil'); ouvrirMouvement(act === 'gain' ? 1 : -1); }
     else if(act === 'thunes') montrer('thunes');
+    else if(act === 'backstage') montrer('backstage');
   }, 600));
   // Les dépenses / rentrées notées avec la petite fenêtre du widget : on les ajoute à Thunes
   P.addListener('mouvements', () => prendreMouvementsWidget());
-  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') majWidgets(); else prendreMouvementsWidget(); });   // on quitte l'app : widgets à jour
-  prendreMouvementsWidget();
+  P.addListener('coches', () => prendreCochesWidget());
+  // Une fenêtre du widget a changé Backstage (plateau ajouté, scène notée) : on relit Backstage
+  P.addListener('apps', a => { const f = frames.get((a && a.app) || 'backstage'); if(f){ try{ f.contentWindow.location.reload(); }catch(e){} } planifierAccueil(300); });
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') majWidgets(); else { prendreMouvementsWidget(); prendreCochesWidget(); } });   // on quitte l'app : widgets à jour
+  prendreMouvementsWidget(); prendreCochesWidget();
   planifierWidgets(4000);
 })();
 if(actif !== 'accueil') rafraichirAccueil();
-precharger();
+if(FOND){
+  (async () => {
+    const pause = ms => new Promise(r => setTimeout(r, ms));
+    try{
+      await prendreMouvementsWidget();
+      await prendreCochesWidget();
+      let jeton = null; try{ jeton = localStorage.getItem(SB_JETON); }catch(e){}
+      if(jeton){ for(let i = 0; i < 40 && !syncUid; i++) await pause(250); if(syncUid) await synchroniser(); }
+      await majWidgets();
+    }catch(e){ console.warn('mise à jour en fond', e); }
+    try{ window.MQNatif.fini(); }catch(e){}
+  })();
+}else precharger();
 let cacheeA = 0;
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState !== 'visible'){ cacheeA = Date.now(); return; }

@@ -3,11 +3,18 @@
     <string name="w_agenda">Agenda</string>
     <string name="w_agenda_desc">Le mois : touche un jour pour y ajouter quelque chose</string>
     <string name="w_cagnotte">Cagnotte</string>
-    <string name="w_cagnotte_desc">Ta cagnotte, avec − et + pour noter une dépense ou une rentrée</string>
-    <style name="MqFenetre" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+    <string name="w_cagnotte_desc">Ta cagnotte, avec + et − pour noter une rentrée ou une dépense</string>
+    <string name="w_bande">Backstage</string>
+    <string name="w_bande_desc">+ Plateau, Noter et tes pages Notion, sur une ligne</string>
+    <style name="MqPleinEcran" parent="@android:style/Theme.Translucent.NoTitleBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+    <style name="MqFenetre" parent="@android:style/Theme.Material.Light.Dialog.NoActionBar">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowCloseOnTouchOutside">true</item>
         <item name="android:backgroundDimEnabled">true</item>
-        <item name="android:colorAccent">#8FB0E3</item>
+        <item name="android:colorAccent">#4F7A63</item>
     </style>
 </resources>

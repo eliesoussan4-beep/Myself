@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -22,6 +23,8 @@ public class FenetreActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
+        overridePendingTransition(0, 0);   // pas d'animation d'ouverture
+        getWindow().setFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);   // jusque sous les barres du haut et du bas
         String quoi = "plateau".equals(getIntent().getStringExtra("quoi")) ? "plateau" : "noter";
         vue = new WebView(this);
         vue.setBackgroundColor(0);
@@ -33,6 +36,12 @@ public class FenetreActivity extends Activity {
         vue.addJavascriptInterface(new Pont(), "MQFen");
         setContentView(vue, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         vue.loadUrl(BASE + "backstage/index.html?fenetre=" + quoi);
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        overridePendingTransition(0, 0);   // pas d'animation de fermeture
     }
 
     @Override

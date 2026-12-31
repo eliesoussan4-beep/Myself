@@ -7089,7 +7089,7 @@ window.addEventListener('popstate', e => {
   const html = document.documentElement;
   html.dataset.theme = 'light'; html.classList.add('fenetre-widget');
   const st = document.createElement('style');
-  st.textContent = `html.fenetre-widget{--accent:#4F7A63;--accent-dim:#7FA08C;--on-accent:#FFFFFF;--s2:#4F7A63}`;
+  st.textContent = `html.fenetre-widget{--accent:#4F7A63;--accent-dim:#7FA08C;--on-accent:#FFFFFF;--s0:#A8503F;--s1:#9C6F2A;--s2:#4F7A63;--on-s:#FFFFFF;--on-s1:#FFFFFF}`;
   document.head.appendChild(st);
   // finSuperpose : appelé quand le volet ou la petite fenêtre se ferme
   window.quotidien = {finSuperpose: () => { try{ window.MQFen.fermer(); }catch(e){} }};

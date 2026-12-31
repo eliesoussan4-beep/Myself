@@ -3,37 +3,37 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="horizontal" android:gravity="center_vertical" android:padding="7dp" android:background="@drawable/w_fond">
     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
-        <TextView android:id="@+id/wb_plateau" android:layout_width="84dp" android:layout_height="28dp" android:gravity="center" android:text="+ Plateau" android:textSize="12sp" android:textStyle="bold" android:textColor="#FFFFFF" android:background="@drawable/wb_pilule" />
-        <TextView android:id="@+id/wb_noter" android:layout_width="84dp" android:layout_height="28dp" android:layout_marginTop="4dp" android:gravity="center" android:text="✎ Noter" android:textSize="12sp" android:textStyle="bold" android:textColor="#FFFFFF" android:background="@drawable/wb_pilule" />
+        <TextView android:id="@+id/wb_plateau" android:layout_width="72dp" android:layout_height="27dp" android:gravity="center" android:text="+ Plateau" android:textSize="11sp" android:textStyle="bold" android:textColor="#FFFFFF" android:background="@drawable/wb_pilule" />
+        <TextView android:id="@+id/wb_noter" android:layout_width="72dp" android:layout_height="27dp" android:layout_marginTop="4dp" android:gravity="center" android:text="✎ Noter" android:textSize="11sp" android:textStyle="bold" android:textColor="#FFFFFF" android:background="@drawable/wb_pilule" />
     </LinearLayout>
     <TextView android:layout_width="1dp" android:layout_height="40dp" android:layout_marginStart="6dp" android:layout_marginEnd="2dp" android:background="#D5DAE2" />
-    <LinearLayout android:id="@+id/wb_s0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="4dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/w_tuile">
-        <ImageView android:id="@+id/wb_i0" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_n_page" />
-        <TextView android:id="@+id/wb_t0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textSize="9.5sp" android:textStyle="bold" android:textColor="#18202C" android:maxLines="1" android:text="Notion" />
+    <LinearLayout android:id="@+id/wb_s0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/w_tuile">
+        <ImageView android:id="@+id/wb_i0" android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_n_page" />
+        <TextView android:id="@+id/wb_t0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="9sp" android:textStyle="bold" android:textColor="#18202C" android:maxLines="1" android:text="Notion" />
     </LinearLayout>
-    <LinearLayout android:id="@+id/wb_s1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="4dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/w_tuile">
-        <ImageView android:id="@+id/wb_i1" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_n_page" />
-        <TextView android:id="@+id/wb_t1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textSize="9.5sp" android:textStyle="bold" android:textColor="#18202C" android:maxLines="1" android:text="Notion" />
+    <LinearLayout android:id="@+id/wb_s1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/w_tuile">
+        <ImageView android:id="@+id/wb_i1" android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_n_page" />
+        <TextView android:id="@+id/wb_t1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="9sp" android:textStyle="bold" android:textColor="#18202C" android:maxLines="1" android:text="Notion" />
     </LinearLayout>
-    <LinearLayout android:id="@+id/wb_s2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="4dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/w_tuile">
-        <ImageView android:id="@+id/wb_i2" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_n_page" />
-        <TextView android:id="@+id/wb_t2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textSize="9.5sp" android:textStyle="bold" android:textColor="#18202C" android:maxLines="1" android:text="Notion" />
+    <LinearLayout android:id="@+id/wb_s2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/w_tuile">
+        <ImageView android:id="@+id/wb_i2" android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_n_page" />
+        <TextView android:id="@+id/wb_t2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="9sp" android:textStyle="bold" android:textColor="#18202C" android:maxLines="1" android:text="Notion" />
     </LinearLayout>
-    <LinearLayout android:id="@+id/wb_s3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="4dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/w_tuile">
-        <ImageView android:id="@+id/wb_i3" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_n_page" />
-        <TextView android:id="@+id/wb_t3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textSize="9.5sp" android:textStyle="bold" android:textColor="#18202C" android:maxLines="1" android:text="Notion" />
+    <LinearLayout android:id="@+id/wb_s3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/w_tuile">
+        <ImageView android:id="@+id/wb_i3" android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_n_page" />
+        <TextView android:id="@+id/wb_t3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="9sp" android:textStyle="bold" android:textColor="#18202C" android:maxLines="1" android:text="Notion" />
     </LinearLayout>
-    <LinearLayout android:id="@+id/wb_s4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="4dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/w_tuile">
-        <ImageView android:id="@+id/wb_i4" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_n_page" />
-        <TextView android:id="@+id/wb_t4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textSize="9.5sp" android:textStyle="bold" android:textColor="#18202C" android:maxLines="1" android:text="Notion" />
+    <LinearLayout android:id="@+id/wb_s4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/w_tuile">
+        <ImageView android:id="@+id/wb_i4" android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_n_page" />
+        <TextView android:id="@+id/wb_t4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="9sp" android:textStyle="bold" android:textColor="#18202C" android:maxLines="1" android:text="Notion" />
     </LinearLayout>
-    <LinearLayout android:id="@+id/wb_s5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="4dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/w_tuile">
-        <ImageView android:id="@+id/wb_i5" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_n_page" />
-        <TextView android:id="@+id/wb_t5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textSize="9.5sp" android:textStyle="bold" android:textColor="#18202C" android:maxLines="1" android:text="Notion" />
+    <LinearLayout android:id="@+id/wb_s5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/w_tuile">
+        <ImageView android:id="@+id/wb_i5" android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_n_page" />
+        <TextView android:id="@+id/wb_t5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="9sp" android:textStyle="bold" android:textColor="#18202C" android:maxLines="1" android:text="Notion" />
     </LinearLayout>
-    <LinearLayout android:id="@+id/wb_s6" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="4dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/w_tuile">
-        <ImageView android:id="@+id/wb_i6" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_n_page" />
-        <TextView android:id="@+id/wb_t6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textSize="9.5sp" android:textStyle="bold" android:textColor="#18202C" android:maxLines="1" android:text="Notion" />
+    <LinearLayout android:id="@+id/wb_s6" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/w_tuile">
+        <ImageView android:id="@+id/wb_i6" android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_n_page" />
+        <TextView android:id="@+id/wb_t6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="9sp" android:textStyle="bold" android:textColor="#18202C" android:maxLines="1" android:text="Notion" />
     </LinearLayout>
     <TextView android:id="@+id/wb_suite" android:layout_width="28dp" android:layout_height="match_parent" android:layout_marginStart="4dp" android:gravity="center" android:text="›" android:textSize="22sp" android:textStyle="bold" android:textColor="#4F7A63" android:background="@drawable/w_tuile" />
 </LinearLayout>

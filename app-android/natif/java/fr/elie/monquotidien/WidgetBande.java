@@ -16,8 +16,7 @@ import java.util.Locale;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Widget « Backstage » sur une ligne : + Plateau, Noter, puis tes pages Notion (icône et nom).
- *  Assez large, il montre les 7 pages ; plus étroit, une flèche › affiche les suivantes. */
+/** Widget « Backstage » sur une ligne : + Plateau, Noter, puis tes 7 pages Notion (icône et nom), toutes visibles. */
 public class WidgetBande extends AppWidgetProvider {
     static final String SUITE = "fr.elie.monquotidien.BANDE_SUITE";
     static final int[] SLOTS = {R.id.wb_s0, R.id.wb_s1, R.id.wb_s2, R.id.wb_s3, R.id.wb_s4, R.id.wb_s5, R.id.wb_s6};
@@ -76,15 +75,10 @@ public class WidgetBande extends AppWidgetProvider {
         try { l = new JSONArray(p.getString("notion", "[]")); } catch (Exception e) { l = new JSONArray(); }
         int total = Math.min(l.length(), 50);
 
-        // combien de pages tiennent : largeur du widget − Plateau/Noter (≈ 96 dp) − marges ; ≈ 52 dp par page
-        int largeur = 250;
-        try { Bundle o = m.getAppWidgetOptions(id); if (o != null && o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) > 0) largeur = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH); } catch (Exception e) { /* largeur par défaut */ }
-        int place = largeur - 14 - 84 - 9;
-        int cap = Math.max(1, Math.min(7, place / 52));
-        boolean fleche = total > cap;
-        if (fleche) cap = Math.max(1, Math.min(7, (place - 32) / 52));
-        int pages = Math.max(1, (total + cap - 1) / cap);
-        int page = p.getInt("bande_page_" + id, 0) % pages;
+        // les 7 pages Notion toujours visibles, d'un coup (pas de défilement : Android ne sait pas faire glisser un widget de côté)
+        int cap = 7;
+        boolean fleche = false;
+        int page = 0;
 
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_bande);
         v.setOnClickPendingIntent(R.id.wb_plateau, fenetre(ctx, "plateau", 5001));

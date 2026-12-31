@@ -2,6 +2,17 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<script>
+/* Fenêtre du widget Android (« + Plateau » / « Noter ») : on cache Backstage dès le tout début, pour ne jamais voir
+   l'écran normal (ni à l'ouverture, ni pendant la fermeture) ; seule la fenêtre s'affiche */
+(function(){ try{ if(/[?&]fenetre=/.test(location.search) && window.MQFen && window.parent === window){ var h = document.documentElement; h.dataset.theme = 'light'; h.classList.add('fenetre-widget', 'qd-superpose'); } }catch(e){} })();
+</script>
+<style>
+html.fenetre-widget,html.fenetre-widget body{background:transparent!important}
+html.fenetre-widget .app{background:transparent!important}
+html.fenetre-widget .app > *:not(.modal-overlay){visibility:hidden}
+html.fenetre-widget .volet,html.fenetre-widget #volet-fond{visibility:visible}
+</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Backstage</title>
 <link rel="manifest" href="../manifest.webmanifest">

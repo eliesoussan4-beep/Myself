@@ -15,17 +15,22 @@ on:
 permissions:
   contents: write
 
+# deux envois rapprochés : la 2e fabrication attend la 1re (pas de publication en même temps)
+concurrency:
+  group: application-android
+  cancel-in-progress: false
+
 jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -95,7 +100,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "app-v${{ github.run_number }}" MonQuotidien.apk \
-            --title "Mon quotidien · version 1.${{ github.run_number }}" \
-            --notes "Télécharge MonQuotidien.apk sur ton téléphone et ouvre-le pour installer ou mettre à jour l'application." \
-            --latest
+          TAG="app-v${{ github.run_number }}"
+          # une fabrication relancée (« Re-run ») garde le même numéro : on remplace alors l'APK de cette version
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" MonQuotidien.apk --clobber
+            gh release edit "$TAG" --latest
+          else
+            gh release create "$TAG" MonQuotidien.apk \
+              --title "Mon quotidien · version 1.${{ github.run_number }}" \
+              --notes "Télécharge MonQuotidien.apk sur ton téléphone et ouvre-le pour installer ou mettre à jour l'application." \
+              --latest
+          fi
